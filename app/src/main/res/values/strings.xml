@@ -58,6 +58,8 @@
     <string name="opt_speech">Ergebnis vorlesen</string>
     <string name="opt_speed">Tempo</string>
     <string name="opt_test">Probe hören</string>
+    <string name="opt_melody">Start- und Gewinner-Melodie</string>
+    <string name="opt_melody_test">Anhören</string>
     <string name="opt_voice">Stimme</string>
     <string name="opt_voice_loading">Sprachausgabe wird geladen …</string>
     <string name="opt_voice_female">Weibliche Gerätestimme (für „Natürlich weiblich“ und „Cute“)</string>

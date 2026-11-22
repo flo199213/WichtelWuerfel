@@ -239,6 +239,10 @@ public final class Store {
     public static final String VOICE_CUTE = "cute";
     public static final String VOICE_MICKEY = "mickey";
 
+    /** Start- und Gewinner-Melodie abspielen. */
+    public boolean melodyOn() { return prefs.getBoolean("melody", true); }
+    public void setMelodyOn(boolean v) { prefs.edit().putBoolean("melody", v).apply(); }
+
     public String voicePreset() { return prefs.getString("voicePreset", VOICE_FEMALE); }
     public void setVoicePreset(String v) { prefs.edit().putString("voicePreset", v).apply(); }
 

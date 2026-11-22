@@ -35,6 +35,11 @@ public class GameActivity extends Activity {
     private ProgressBar countdown;
     private View btnSpeak;
 
+    public static final String EXTRA_FRESH = "fresh";
+
+    /** Beim Öffnen: Start-/Fortsetzungs-Ansage mit Melodie ausstehend. */
+    private boolean introPending, introFresh;
+
     /** Würfel-Animation läuft – keine Eingaben annehmen. */
     private boolean busy;
     /** Ergebnisanzeige: Zeit abgelaufen bzw. Vorlesen beendet. */
@@ -81,6 +86,8 @@ public class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         store = Store.get(this);
         speaker = new Speaker(this);
+        introPending = b == null;
+        introFresh = getIntent().getBooleanExtra(EXTRA_FRESH, false);
 
         findViewById(R.id.header).setBackground(new WaveDrawable(0xFF6A4CFF, 0xFF22BFAF, Ui.dp(this, 34)));
 
@@ -179,7 +186,46 @@ public class GameActivity extends Activity {
         handler.removeCallbacks(clock);
         handler.post(clock);
         updateSpeakButton();
-        render(true);
+        if (introPending && !game.isFinished()) {
+            introPending = false;
+            // Ein nicht zu Ende gezeigtes Ergebnis wurde schon angewendet – direkt weiter zum nächsten Zug.
+            if (Game.PHASE_RESULT.equals(game.phase)) {
+                GameEngine.continueAfterResult(game);
+                store.touchAndSave(game);
+            }
+            render(false);
+            playIntro();
+        } else {
+            introPending = false;
+            render(true);
+        }
+    }
+
+    /** Startmelodie + Ansage "Spiel beginnt" bzw. "Spiel geht weiter". */
+    private void playIntro() {
+        boolean turn = Game.PHASE_TURN.equals(game.phase);
+        int who = turn ? game.current : (game.lastPlayer >= 0 ? game.lastPlayer : game.current);
+        String name = game.players.get(who).name;
+        String text;
+        if (introFresh) {
+            text = "Los geht's! Das Wichtelspiel beginnt. Als Erstes ist " + name + " am Zug.";
+        } else {
+            text = "Willkommen zurück! Das Spiel geht weiter. " + name + " ist am Zug.";
+            game.log("Spiel fortgesetzt.");
+            store.save();
+        }
+        if (!turn) text += " " + game.lastText; // offene Tausch-/Pool-Auswahl erneut ansagen
+        final String say = text;
+        if (store.melodyOn()) {
+            Melody.playStart(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isFinishing()) speak(say, null);
+                }
+            });
+        } else {
+            speak(say, null);
+        }
     }
 
     @Override
@@ -187,6 +233,7 @@ public class GameActivity extends Activity {
         super.onPause();
         stopResult();
         speaker.stop();
+        Melody.stop();
         handler.removeCallbacks(clock);
         if (game != null && activeSince > 0) {
             game.playMillis += SystemClock.elapsedRealtime() - activeSince;
@@ -309,7 +356,19 @@ public class GameActivity extends Activity {
         endText.setText(game.lastText.length() > 0 ? game.lastText
                 : "Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk vor sich.");
         show(panelEnd);
-        if (speak) speak(game.lastText, null);
+        if (speak) {
+            if (store.melodyOn()) {
+                // Gewinner-Melodie, danach die Abschluss-Ansage
+                Melody.playWin(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) speak(game.lastText, null);
+                    }
+                });
+            } else {
+                speak(game.lastText, null);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- Aktionen

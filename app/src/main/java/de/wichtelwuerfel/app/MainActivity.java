@@ -235,7 +235,9 @@ public class MainActivity extends Activity {
                         public void run() {
                             GameEngine.start(game);
                             store.touchAndSave(game);
-                            startActivity(new Intent(MainActivity.this, GameActivity.class));
+                            Intent i = new Intent(MainActivity.this, GameActivity.class);
+                            i.putExtra(GameActivity.EXTRA_FRESH, true);
+                            startActivity(i);
                         }
                     });
             return;

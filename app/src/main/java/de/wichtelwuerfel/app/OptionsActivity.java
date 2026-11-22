@@ -107,6 +107,26 @@ public class OptionsActivity extends Activity {
             }
         });
 
+        Switch mel = (Switch) findViewById(R.id.melodySwitch);
+        mel.setChecked(store.melodyOn());
+        mel.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                store.setMelodyOn(checked);
+            }
+        });
+        findViewById(R.id.btnMelodyTest).setOnClickListener(new View.OnClickListener() {
+            private boolean win;
+
+            @Override
+            public void onClick(View v) {
+                // abwechselnd Start- und Gewinner-Melodie
+                if (win) Melody.playWin(null);
+                else Melody.playStart(null);
+                win = !win;
+            }
+        });
+
         fontCards = (LinearLayout) findViewById(R.id.fontCards);
         buildFontCards();
 
@@ -191,6 +211,7 @@ public class OptionsActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         speaker.shutdown();
+        Melody.stop();
     }
 
     private void updateAdmin() {
