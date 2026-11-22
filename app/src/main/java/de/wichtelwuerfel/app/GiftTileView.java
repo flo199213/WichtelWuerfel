@@ -34,6 +34,7 @@ public class GiftTileView extends View {
     private boolean showName = true;
     private boolean selected;
     private boolean pool;
+    private boolean glow;
 
     public GiftTileView(Context c) {
         this(c, null);
@@ -74,6 +75,12 @@ public class GiftTileView extends View {
         invalidate();
     }
 
+    /** Gold leuchtende Hervorhebung (Geschenk, das laut Spielverlauf vor dem Spieler liegt). */
+    public void setGlow(boolean g) {
+        glow = g;
+        invalidate();
+    }
+
     public void setMarked(boolean m) {
         selected = m;
         invalidate();
@@ -102,6 +109,8 @@ public class GiftTileView extends View {
         float r = m * 0.18f;
         rect.set(pad, pad, w - pad, h - pad);
         float cx = w / 2f;
+
+        if (glow) drawGlow(c, m, r);
 
         if (colorId == NO_GIFT) {
             drawNoGift(c, m, r, cx, h);
@@ -180,7 +189,27 @@ public class GiftTileView extends View {
             c.drawPath(path, stroke);
         }
 
+        if (glow) {
+            // innerer Goldrand, damit die Hervorhebung auch auf gelben Kacheln sichtbar ist
+            stroke.setColor(0xFFFFE07A);
+            stroke.setStrokeWidth(m * 0.02f);
+            stroke.setPathEffect(null);
+            RectF in = new RectF(rect);
+            in.inset(m * 0.015f, m * 0.015f);
+            c.drawRoundRect(in, r * 0.92f, r * 0.92f, stroke);
+        }
+
         if (selected) drawSelection(c, m, r, pad);
+    }
+
+    /** Leuchtender Goldrand mit weichem Schein um die Kachel. */
+    private void drawGlow(Canvas c, float m, float r) {
+        badge.setColor(0xFFFFC53D);
+        badge.setShadowLayer(m * 0.09f, 0, 0, 0xEEFFB300);
+        float o = m * 0.035f;
+        RectF g = new RectF(rect.left - o, rect.top - o, rect.right + o, rect.bottom + o);
+        c.drawRoundRect(g, r + o, r + o, badge);
+        badge.clearShadowLayer();
     }
 
     private void drawSelection(Canvas c, float m, float r, float pad) {
@@ -200,6 +229,11 @@ public class GiftTileView extends View {
         stroke.setPathEffect(new DashPathEffect(new float[]{m * 0.06f, m * 0.045f}, 0));
         c.drawRoundRect(rect, r, r, stroke);
         stroke.setPathEffect(null);
+        if (glow) {
+            stroke.setColor(0xFFFFB300);
+            stroke.setStrokeWidth(m * 0.02f);
+            c.drawRoundRect(rect, r, r, stroke);
+        }
 
         boolean label = h > m * 0.75f || h >= getWidth();
         float cy = label ? h / 2f - m * 0.07f : h / 2f;

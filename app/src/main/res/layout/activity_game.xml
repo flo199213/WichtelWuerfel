@@ -39,6 +39,22 @@
                 android:textColor="#E6FFFFFF"
                 android:textSize="13sp" />
 
+            <TextView
+                android:id="@+id/playTime"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginLeft="8dp"
+                android:layout_marginRight="10dp"
+                android:background="@drawable/bg_time_chip"
+                android:contentDescription="@string/play_time"
+                android:gravity="center"
+                android:minWidth="64dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:tag="bold"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
             <ImageButton
                 android:id="@+id/btnSpeak"
                 style="@style/IconButton"

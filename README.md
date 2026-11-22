@@ -34,7 +34,7 @@ Alternativ lässt sich der Ordner auch in Android Studio öffnen.
 ## Spielregeln, wie die App sie umsetzt
 
 - **Sitzordnung:** Spieler werden in der Reihenfolge im **Uhrzeigersinn** angelegt. Der Nächste in der Liste ist der **linke Nachbar** und ist als Nächstes am Zug.
-- **Start / Verteilphase:** Alle Geschenke liegen in der Mitte (**Pool**), alle Plätze sind „Unbekannt“. Wer noch kein Geschenk vor sich hat, tippt zum Würfeln die Kachel **„Kein Geschenk“** (gibt es nur, solange der Pool nicht leer ist). Solange der Pool nicht leer ist, bedeutet die **6: „Du darfst dir ein Geschenk aus dem Pool aussuchen“** und fällt mit erhöhter Chance (einstellbar, Standard 35 %) – wer schon eins hat, darf es gegen eins aus dem Pool tauschen oder behalten. Ausgepackt wird erst, wenn alle Geschenke verteilt sind (wird einmal angesagt).
+- **Start / Verteilphase:** Alle Geschenke liegen in der Mitte (**Pool**), alle Plätze sind „Unbekannt“. Wer noch kein Geschenk vor sich hat, tippt zum Würfeln die Kachel **„Kein Geschenk“** (gibt es nur, solange der Pool nicht leer ist). Solange der Pool nicht leer ist, bedeutet die **6: „Du darfst dir ein Geschenk aus dem Pool aussuchen“** und fällt für Spieler **ohne** Geschenk mit erhöhter Chance (einstellbar, Standard 35 %), für alle anderen normal mit 1 zu 6 – wer schon eins hat, darf es gegen eins aus dem Pool tauschen oder behalten. Ausgepackt wird erst, wenn alle Geschenke verteilt sind (wird einmal angesagt).
 - **2: „Geschenk mit [rechter Nachbar] tauschen“**, **3: „Geschenk mit [linker Nachbar] tauschen“** – der rechte Nachbar ist der vorherige Spieler der Liste, der linke der nächste.
 - **4: „Alle Geschenke nach links eins weiter“** – jedes Geschenk wandert zum nächsten Spieler der Liste. **5: „nach rechts“** – zum vorherigen. Leere Plätze wandern mit.
 - **1:** Getauscht wird mit einem Geschenk auf dem Tisch (wer selbst keins hat, nimmt sich eins – der andere steht dann ohne da). „Nicht getauscht“ ist auch möglich. Angesagt wird nur, gegen welches Geschenk getauscht wurde und wer danach dran ist.
@@ -42,6 +42,7 @@ Alternativ lässt sich der Ordner auch in Android Studio öffnen.
 - **Würfelglück (gilt für die Auspack-6):** Nach einer einstellbaren Spielzeit (Standard 20 min) steigt die Chance auf die 6 in einstellbaren Schritten (Standard alle 5 min um 3 Prozentpunkte, höchstens 50 %). Spieler, die noch nie ausgepackt haben, bekommen optional einen kleinen Bonus-Faktor (Standard +10 %). Gezählt wird nur die Zeit im Spielbildschirm.
 - **Letztes Geschenk ausgepackt, aber jemand hat noch sein eigenes:** Das wird genau einmal angesagt. Danach liefert der Würfel gezielt das Ergebnis, das am schnellsten dazu führt, dass jeder ein fremdes Geschenk hat.
 - **Ende:** wenn alle Geschenke ausgepackt sind **und** niemand sein eigenes Geschenk vor sich hat.
+- **Anzeige im Spiel:** Die Kachel des Geschenks, das laut Spielverlauf vor dem Spieler liegt, leuchtet gold. Oben steht die aktive Spielzeit (zählt nur im Spielbildschirm und stoppt beim Spielende).
 - **Log:** Jedes Spiel führt ein Protokoll aller Vorgänge (Einstellungen → Log-Symbol, ohne Passwort). Es enthält nur, was am Tisch ohnehin sichtbar ist – nie, wem ein Geschenk gehört.
 - Besitzer sind nur im passwortgeschützten Admin-Bereich sichtbar (verdeckt bis zum Antippen; Screenshots dort gesperrt).
 

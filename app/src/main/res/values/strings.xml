@@ -28,6 +28,7 @@
 
     <!-- Spiel -->
     <string name="your_turn">Am Zug</string>
+    <string name="play_time">Aktive Spielzeit</string>
     <string name="speech_toggle">Vorlesen an/aus</string>
     <string name="tap_gift">Welches Geschenk liegt vor dir?</string>
     <string name="tap_gift_hint">Tippe auf die Farbe – dann wird gewürfelt.</string>

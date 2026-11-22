@@ -40,6 +40,11 @@ public class TileGrid extends ViewGroup {
 
     /** Setzt die Kacheln. {@code pool}: Geschenke mit "Pool"-Schild (oder null). */
     public void setItems(List<Integer> colorIds, Set<Integer> unwrapped, Collection<Integer> pool) {
+        setItems(colorIds, unwrapped, pool, -1);
+    }
+
+    /** Wie oben; {@code glowId} wird gold leuchtend hervorgehoben (-1 = keine). */
+    public void setItems(List<Integer> colorIds, Set<Integer> unwrapped, Collection<Integer> pool, int glowId) {
         ids.clear();
         ids.addAll(colorIds);
         while (getChildCount() > ids.size()) removeViewAt(getChildCount() - 1);
@@ -58,6 +63,7 @@ public class TileGrid extends ViewGroup {
             int id = ids.get(i);
             v.set(id, unwrapped != null && unwrapped.contains(id));
             v.setPool(pool != null && pool.contains(id));
+            v.setGlow(id == glowId);
         }
         requestLayout();
     }

@@ -389,8 +389,11 @@ public final class GameEngine {
     public static double[] probabilities(Game g, int seat, int gift, Rules rules) {
         double[] pr = new double[7];
         if (poolPhase(g)) {
-            // Verteilphase: die 6 bedeutet "aus dem Pool aussuchen" – mit erhöhter, einstellbarer Chance
-            double p6 = Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0));
+            // Verteilphase: die 6 bedeutet "aus dem Pool aussuchen". Erhöhte, einstellbare Chance
+            // nur für Spieler, die noch kein Geschenk haben – alle anderen würfeln normal (1 zu 6).
+            double p6 = gift == Game.NONE
+                    ? Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0))
+                    : 1.0 / 6.0;
             fill(pr, p6);
         } else if (allUnwrapped(g) && !isOver(g)) {
             // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.

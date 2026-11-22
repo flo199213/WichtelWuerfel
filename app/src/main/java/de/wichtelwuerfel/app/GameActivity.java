@@ -27,7 +27,7 @@ public class GameActivity extends Activity {
 
     private View panelTurn, panelSwap, panelResult, panelEnd;
     private TileGrid gridTurn, gridSwap;
-    private TextView swapQuestion;
+    private TextView swapQuestion, playTime;
     private android.widget.Button btnNoSwap;
     private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint, turnTitle, turnHint;
     private AvatarView avatar;
@@ -59,6 +59,21 @@ public class GameActivity extends Activity {
         }
     };
 
+    /** Aktualisiert jede Sekunde die Anzeige der aktiven Spielzeit. */
+    private final Runnable clock = new Runnable() {
+        @Override
+        public void run() {
+            if (game == null) return;
+            long sec = elapsedPlay() / 1000;
+            long h = sec / 3600, m = (sec / 60) % 60, s = sec % 60;
+            playTime.setText(h > 0
+                    ? String.format(java.util.Locale.GERMANY, "%d:%02d:%02d", h, m, s)
+                    : String.format(java.util.Locale.GERMANY, "%d:%02d", m, s));
+            // Spielzeit läuft nur, solange das Spiel nicht beendet ist
+            if (!game.isFinished()) handler.postDelayed(this, 1000 - (elapsedPlay() % 1000));
+        }
+    };
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -76,6 +91,7 @@ public class GameActivity extends Activity {
         gridTurn = (TileGrid) findViewById(R.id.gridTurn);
         gridSwap = (TileGrid) findViewById(R.id.gridSwap);
         swapQuestion = (TextView) findViewById(R.id.swapQuestion);
+        playTime = (TextView) findViewById(R.id.playTime);
         btnNoSwap = (android.widget.Button) findViewById(R.id.btnNoSwap);
         turnInfo = (TextView) findViewById(R.id.turnInfo);
         whoLabel = (TextView) findViewById(R.id.whoLabel);
@@ -159,7 +175,9 @@ public class GameActivity extends Activity {
             return;
         }
         busy = false;
-        activeSince = SystemClock.elapsedRealtime();
+        activeSince = game.isFinished() ? 0 : SystemClock.elapsedRealtime();
+        handler.removeCallbacks(clock);
+        handler.post(clock);
         updateSpeakButton();
         render(true);
     }
@@ -169,6 +187,7 @@ public class GameActivity extends Activity {
         super.onPause();
         stopResult();
         speaker.stop();
+        handler.removeCallbacks(clock);
         if (game != null && activeSince > 0) {
             game.playMillis += SystemClock.elapsedRealtime() - activeSince;
             activeSince = 0;
@@ -232,7 +251,9 @@ public class GameActivity extends Activity {
             turnTitle.setText(none ? "Noch kein Geschenk vor dir?" : "Welches Geschenk liegt vor dir?");
             turnHint.setText(none ? "Tippe auf „Kein Geschenk“ – dann wird gewürfelt. Mit einer 6 darfst du dir eins aus dem Pool nehmen."
                     : "Tippe auf die Farbe – dann wird gewürfelt.");
-            gridTurn.setItems(GameEngine.turnChoices(game), game.unwrapped, null);
+            int tracked = game.giftAt.get(game.current);
+            gridTurn.setItems(GameEngine.turnChoices(game), game.unwrapped, null,
+                    tracked == Game.NONE ? GiftTileView.NO_GIFT : tracked);
             show(panelTurn);
         } else if (Game.PHASE_SWAP.equals(ph)) {
             showSwap(resumed);
@@ -277,6 +298,12 @@ public class GameActivity extends Activity {
     }
 
     private void showEnd(boolean speak) {
+        // Spielzeit endet mit dem Spiel
+        if (activeSince > 0) {
+            game.playMillis += SystemClock.elapsedRealtime() - activeSince;
+            activeSince = 0;
+            store.touchAndSave(game);
+        }
         int last = game.lastPlayer >= 0 ? game.lastPlayer : game.current;
         setHeader(last, "Zuletzt gewürfelt");
         endText.setText(game.lastText.length() > 0 ? game.lastText
