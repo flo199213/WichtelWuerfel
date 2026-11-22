@@ -10,6 +10,7 @@
     </queries>
 
     <application
+        android:name=".App"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -61,5 +62,10 @@
         <activity
             android:name=".LogActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light" />
     </application>
 </manifest>

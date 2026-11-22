@@ -35,6 +35,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // Gab es beim letzten Mal einen Absturz? Dann zuerst den Bericht zeigen.
+        if (CrashActivity.hasReport(this)) {
+            startActivity(new android.content.Intent(this, CrashActivity.class));
+            finish();
+            return;
+        }
         Ui.setup(this, R.layout.activity_main);
         store = Store.get(this);
 
@@ -122,6 +128,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (title == null) return; // Activity wurde wegen Absturzbericht direkt beendet
         game = store.currentGame();
         nameAtResume = game.name;
         bind();
@@ -157,6 +164,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (title == null) return;
         if (title.isFocused()) lockTitle();
         title.clearFocus();
         if (game != null && nameAtResume != null && !nameAtResume.equals(game.name)) {
