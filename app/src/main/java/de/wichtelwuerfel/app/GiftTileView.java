@@ -2,6 +2,7 @@ package de.wichtelwuerfel.app;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -27,6 +28,7 @@ public class GiftTileView extends View {
     private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final RectF pill = new RectF();
+    private final RectF glowRect = new RectF();
     private final Path path = new Path();
 
     private int colorId = 1;
@@ -105,12 +107,14 @@ public class GiftTileView extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
         float m = Math.min(w, h);
-        float pad = m * 0.06f;
+        // Innenabstand groß genug für Schatten/Leuchten – sonst schneidet der Software-Layer eckig ab
+        float pad = m * 0.085f;
         float r = m * 0.18f;
         rect.set(pad, pad, w - pad, h - pad);
         float cx = w / 2f;
 
-        if (glow) drawGlow(c, m, r);
+        int glowColor = glowColorFor(colorId);
+        if (glow) drawGlow(c, m, r, glowColor);
 
         if (colorId == NO_GIFT) {
             drawNoGift(c, m, r, cx, h);
@@ -121,7 +125,7 @@ public class GiftTileView extends View {
         float lum = GiftColors.luminance(gc.argb);
 
         fill.setColor(gc.argb);
-        fill.setShadowLayer(m * 0.05f, 0, m * 0.025f, 0x33000000);
+        if (!glow) fill.setShadowLayer(m * 0.04f, 0, m * 0.02f, 0x33000000);
         c.drawRoundRect(rect, r, r, fill);
         fill.clearShadowLayer();
 
@@ -189,26 +193,28 @@ public class GiftTileView extends View {
             c.drawPath(path, stroke);
         }
 
-        if (glow) {
-            // innerer Goldrand, damit die Hervorhebung auch auf gelben Kacheln sichtbar ist
-            stroke.setColor(0xFFFFE07A);
-            stroke.setStrokeWidth(m * 0.02f);
-            stroke.setPathEffect(null);
-            RectF in = new RectF(rect);
-            in.inset(m * 0.015f, m * 0.015f);
-            c.drawRoundRect(in, r * 0.92f, r * 0.92f, stroke);
-        }
-
         if (selected) drawSelection(c, m, r, pad);
     }
 
-    /** Leuchtender Goldrand mit weichem Schein um die Kachel. */
-    private void drawGlow(Canvas c, float m, float r) {
-        badge.setColor(0xFFFFC53D);
-        badge.setShadowLayer(m * 0.09f, 0, 0, 0xEEFFB300);
-        float o = m * 0.035f;
-        RectF g = new RectF(rect.left - o, rect.top - o, rect.right + o, rect.bottom + o);
-        c.drawRoundRect(g, r + o, r + o, badge);
+    /**
+     * Leuchtfarbe: Gold – bei gelb-/orangetönigen Kacheln (Gelb, Ocker, Orange, Apricot …)
+     * stattdessen ein Violett, damit das Leuchten sichtbar bleibt.
+     */
+    private static int glowColorFor(int colorId) {
+        if (colorId == NO_GIFT) return 0xFFFFB300;
+        float[] hsv = new float[3];
+        Color.colorToHSV(GiftColors.byId(colorId).argb, hsv);
+        boolean yellowish = hsv[0] >= 20f && hsv[0] <= 70f && hsv[1] >= 0.3f;
+        return yellowish ? 0xFF7B5CFF : 0xFFFFB300;
+    }
+
+    /** Dezentes Leuchten nur außen herum: schmaler Rand mit weichem Schein. */
+    private void drawGlow(Canvas c, float m, float r, int color) {
+        float o = m * 0.014f;
+        glowRect.set(rect.left - o, rect.top - o, rect.right + o, rect.bottom + o);
+        badge.setColor(color);
+        badge.setShadowLayer(m * 0.055f, 0, 0, (color & 0x00FFFFFF) | 0xB0000000);
+        c.drawRoundRect(glowRect, r + o, r + o, badge);
         badge.clearShadowLayer();
     }
 
@@ -229,11 +235,6 @@ public class GiftTileView extends View {
         stroke.setPathEffect(new DashPathEffect(new float[]{m * 0.06f, m * 0.045f}, 0));
         c.drawRoundRect(rect, r, r, stroke);
         stroke.setPathEffect(null);
-        if (glow) {
-            stroke.setColor(0xFFFFB300);
-            stroke.setStrokeWidth(m * 0.02f);
-            c.drawRoundRect(rect, r, r, stroke);
-        }
 
         boolean label = h > m * 0.75f || h >= getWidth();
         float cy = label ? h / 2f - m * 0.07f : h / 2f;
