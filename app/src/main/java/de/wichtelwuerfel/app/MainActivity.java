@@ -71,10 +71,25 @@ public class MainActivity extends Activity {
             @Override
             public boolean onEditorAction(TextView v, int id, KeyEvent e) {
                 if (id == EditorInfo.IME_ACTION_DONE) {
-                    hideKeyboard(v);
+                    lockTitle();
                     return true;
                 }
                 return false;
+            }
+        });
+
+        // Nur der Stift schaltet die Bearbeitung des Spielnamens frei
+        findViewById(R.id.btnEditTitle).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (title.isFocused()) lockTitle();
+                else unlockTitle();
+            }
+        });
+        title.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (!hasFocus) lockTitle();
             }
         });
 
@@ -112,9 +127,37 @@ public class MainActivity extends Activity {
         bind();
     }
 
+    private void unlockTitle() {
+        title.setFocusable(true);
+        title.setFocusableInTouchMode(true);
+        title.setCursorVisible(true);
+        title.requestFocus();
+        title.setSelection(title.getText().length());
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(title, InputMethodManager.SHOW_IMPLICIT);
+    }
+
+    private boolean locking;
+
+    private void lockTitle() {
+        if (locking) return;
+        locking = true;
+        hideKeyboard(title);
+        title.setCursorVisible(false);
+        title.setFocusable(false);
+        title.setFocusableInTouchMode(false);
+        if (title.getText().toString().trim().isEmpty() && game != null) {
+            binding = true;
+            title.setText(game.name);
+            binding = false;
+        }
+        locking = false;
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
+        if (title.isFocused()) lockTitle();
         title.clearFocus();
         if (game != null && nameAtResume != null && !nameAtResume.equals(game.name)) {
             game.log("Spiel umbenannt: „" + nameAtResume + "“ → „" + game.name + "“");

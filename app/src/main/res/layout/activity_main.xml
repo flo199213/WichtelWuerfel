@@ -62,6 +62,11 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_title_edit"
+                android:clickable="false"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:longClickable="false"
                 android:hint="@string/game_name_hint"
                 android:imeOptions="actionDone"
                 android:importantForAutofill="no"
@@ -76,12 +81,15 @@
                 android:textColorHint="#AAFFFFFF"
                 android:textSize="30sp" />
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginLeft="6dp"
-                android:alpha="0.8"
-                android:importantForAccessibility="no"
+            <ImageButton
+                android:id="@+id/btnEditTitle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="4dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/edit_title"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_edit"
                 android:tint="#FFFFFF" />
         </LinearLayout>

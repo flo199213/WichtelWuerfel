@@ -11,6 +11,7 @@
     <string name="options">Optionen</string>
 
     <!-- Startseite -->
+    <string name="edit_title">Spielnamen ändern</string>
     <string name="game_name_hint">Name des Spiels</string>
     <string name="add_player">Spieler hinzufügen</string>
     <string name="players_title">Spieler am Tisch</string>
@@ -45,7 +46,7 @@
 
     <!-- Einstellungen -->
     <string name="games_title">Spiele</string>
-    <string name="games_hint">Namen direkt antippen zum Ändern. Log · Laden · Bearbeiten (Admin) · Löschen</string>
+    <string name="games_hint">Namen direkt antippen zum Ändern. Spiel antippen zum Laden · Log · Löschen · Bearbeiten (Admin)</string>
     <string name="new_game">Neues Spiel anlegen</string>
     <string name="current">aktuell</string>
     <string name="load">Laden</string>

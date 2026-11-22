@@ -4,7 +4,9 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
-    android:background="@drawable/bg_card_alt"
+    android:background="@drawable/bg_game_row"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical"
     android:paddingLeft="12dp"
     android:paddingTop="8dp"
@@ -71,26 +73,8 @@
             style="@style/IconButton"
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:layout_marginRight="8dp"
             android:contentDescription="@string/show_log"
             android:src="@drawable/ic_log" />
-
-        <ImageButton
-            android:id="@+id/btnLoad"
-            style="@style/IconButton"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:contentDescription="@string/load"
-            android:src="@drawable/ic_load" />
-
-        <ImageButton
-            android:id="@+id/btnEdit"
-            style="@style/IconButton"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginLeft="8dp"
-            android:contentDescription="@string/edit_admin"
-            android:src="@drawable/ic_lock" />
 
         <ImageButton
             android:id="@+id/btnDelete"
@@ -100,5 +84,14 @@
             android:layout_marginLeft="8dp"
             android:contentDescription="@string/delete"
             android:src="@drawable/ic_trash" />
+
+        <ImageButton
+            android:id="@+id/btnEdit"
+            style="@style/IconButton"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginLeft="8dp"
+            android:contentDescription="@string/edit_admin"
+            android:src="@drawable/ic_gear" />
     </LinearLayout>
 </LinearLayout>

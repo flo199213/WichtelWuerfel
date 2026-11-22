@@ -121,7 +121,8 @@ public class SettingsActivity extends Activity {
                     startActivity(i);
                 }
             });
-            row.findViewById(R.id.btnLoad).setOnClickListener(new View.OnClickListener() {
+            // Tippen auf die Karte (außer Namensfeld und Icons) lädt das Spiel
+            row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     store.setCurrentGameId(g.id);
