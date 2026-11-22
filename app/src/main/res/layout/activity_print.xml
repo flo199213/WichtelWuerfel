@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/pad_screen"
+    android:paddingTop="12dp"
+    android:paddingRight="@dimen/pad_screen"
+    android:paddingBottom="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <include layout="@layout/top_bar" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:tag="display"
+            android:text="@string/print_question"
+            android:textColor="@color/ink"
+            android:textSize="19sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnMinus"
+                style="@style/SoftButton"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:tag="display"
+                android:text="−"
+                android:textSize="26sp" />
+
+            <TextView
+                android:id="@+id/count"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:tag="display"
+                android:textColor="@color/primary"
+                android:textSize="54sp" />
+
+            <Button
+                android:id="@+id/btnPlus"
+                style="@style/SoftButton"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:tag="display"
+                android:text="+"
+                android:textSize="26sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/pagesInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/ink_soft"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:tag="display"
+        android:text="@string/print_preview"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+
+    <GridView
+        android:id="@+id/grid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:cacheColorHint="#00000000"
+        android:fadingEdgeLength="20dp"
+        android:listSelector="#00000000"
+        android:numColumns="5"
+        android:requiresFadingEdge="vertical"
+        android:stretchMode="columnWidth" />
+
+    <Button
+        android:id="@+id/btnPrint"
+        style="@style/BigButton"
+        android:layout_width="match_parent"
+        android:tag="display"
+        android:text="@string/print_now" />
+</LinearLayout>

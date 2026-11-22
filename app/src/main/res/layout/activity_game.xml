@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/pad_screen"
+        android:paddingTop="12dp"
+        android:paddingRight="@dimen/pad_screen"
+        android:paddingBottom="50dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                style="@style/IconButton"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                android:id="@+id/turnInfo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:textColor="#E6FFFFFF"
+                android:textSize="13sp" />
+
+            <ImageButton
+                android:id="@+id/btnSpeak"
+                style="@style/IconButton"
+                android:contentDescription="@string/speech_toggle"
+                android:src="@drawable/ic_speaker" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <de.wichtelwuerfel.app.AvatarView
+                android:id="@+id/avatar"
+                android:layout_width="70dp"
+                android:layout_height="70dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/whoLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/your_turn"
+                    android:textColor="#D9FFFFFF"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/whoName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:tag="display"
+                    android:textColor="#FFFFFF"
+                    android:textSize="32sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        style="@style/Card"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginLeft="@dimen/pad_screen"
+        android:layout_marginTop="-34dp"
+        android:layout_marginRight="@dimen/pad_screen"
+        android:layout_marginBottom="18dp"
+        android:layout_weight="1"
+        android:elevation="10dp">
+
+        <!-- 1) Geschenk antippen zum Würfeln -->
+        <LinearLayout
+            android:id="@+id/panelTurn"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingLeft="12dp"
+            android:paddingTop="16dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:tag="display"
+                android:text="@string/tap_gift"
+                android:textColor="@color/ink"
+                android:textSize="19sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/tap_gift_hint"
+                android:textColor="@color/ink_soft"
+                android:textSize="13sp" />
+
+            <GridView
+                android:id="@+id/gridTurn"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:cacheColorHint="#00000000"
+                android:fadingEdgeLength="20dp"
+                android:listSelector="#00000000"
+                android:requiresFadingEdge="vertical"
+                android:stretchMode="columnWidth" />
+        </LinearLayout>
+
+        <!-- 2) Bei einer 1: gegen welches Geschenk wurde getauscht? -->
+        <LinearLayout
+            android:id="@+id/panelSwap"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingLeft="12dp"
+            android:paddingTop="14dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp">
+
+                <de.wichtelwuerfel.app.DiceView
+                    android:id="@+id/swapDice"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp" />
+
+                <TextView
+                    android:id="@+id/swapText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:tag="display"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:tag="bold"
+                android:text="@string/swap_question"
+                android:textColor="@color/primary_dark"
+                android:textSize="16sp" />
+
+            <GridView
+                android:id="@+id/gridSwap"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="10dp"
+                android:layout_weight="1"
+                android:cacheColorHint="#00000000"
+                android:fadingEdgeLength="20dp"
+                android:listSelector="#00000000"
+                android:requiresFadingEdge="vertical"
+                android:stretchMode="columnWidth" />
+
+            <Button
+                android:id="@+id/btnNoSwap"
+                style="@style/SoftButton"
+                android:layout_width="match_parent"
+                android:tag="bold"
+                android:text="@string/no_swap" />
+        </LinearLayout>
+
+        <!-- 3) Würfelergebnis -->
+        <LinearLayout
+            android:id="@+id/panelResult"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="22dp"
+            android:visibility="gone">
+
+            <de.wichtelwuerfel.app.DiceView
+                android:id="@+id/dice"
+                android:layout_width="150dp"
+                android:layout_height="150dp" />
+
+            <TextView
+                android:id="@+id/resultText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:tag="display"
+                android:textColor="@color/ink"
+                android:textSize="22sp" />
+
+            <ProgressBar
+                android:id="@+id/countdown"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                android:layout_width="160dp"
+                android:layout_height="8dp"
+                android:layout_marginTop="22dp"
+                android:max="1000"
+                android:progressTint="@color/coral"
+                android:progressBackgroundTint="@color/primary_soft" />
+
+            <TextView
+                android:id="@+id/skipHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/tap_to_skip"
+                android:textColor="@color/ink_soft"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 4) Spielende -->
+        <FrameLayout
+            android:id="@+id/panelEnd"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <de.wichtelwuerfel.app.ConfettiView
+                android:id="@+id/confetti"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="display"
+                    android:text="@string/finished_title"
+                    android:textColor="@color/primary"
+                    android:textSize="40sp" />
+
+                <TextView
+                    android:id="@+id/endText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp" />
+
+                <Button
+                    android:id="@+id/btnHome"
+                    style="@style/BigButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="28dp"
+                    android:tag="display"
+                    android:text="@string/to_home" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+</LinearLayout>

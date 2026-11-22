@@ -1,0 +1,339 @@
+package de.wichtelwuerfel.app;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.AdapterView;
+import android.widget.GridView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Laufendes Spiel: zeigt, wer am Zug ist, die Geschenk-Kacheln zum Würfeln,
+ * das (vorgelesene) Ergebnis und schließlich das Spielende.
+ * Der Bildschirm bleibt währenddessen wach; der Zustand wird nach jeder Aktion gespeichert.
+ */
+public class GameActivity extends Activity {
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private Store store;
+    private Game game;
+    private Speaker speaker;
+
+    private View panelTurn, panelSwap, panelResult, panelEnd;
+    private GridView gridTurn, gridSwap;
+    private TileAdapter turnAdapter, swapAdapter;
+    private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint;
+    private AvatarView avatar;
+    private DiceView dice, swapDice;
+    private ProgressBar countdown;
+    private View btnSpeak;
+
+    /** Würfel-Animation läuft – keine Eingaben annehmen. */
+    private boolean busy;
+    /** Ergebnisanzeige: Zeit abgelaufen bzw. Vorlesen beendet. */
+    private boolean timeUp, speechDone, resultActive;
+    private long resultStart, resultDuration;
+
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (!resultActive) return;
+            long elapsed = SystemClock.uptimeMillis() - resultStart;
+            float f = Math.min(1f, elapsed / (float) resultDuration);
+            countdown.setProgress((int) (1000 * (1f - f)));
+            if (f >= 1f) {
+                timeUp = true;
+                maybeAdvance();
+            } else {
+                handler.postDelayed(this, 40);
+            }
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Ui.setup(this, R.layout.activity_game);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        store = Store.get(this);
+        speaker = new Speaker(this);
+
+        findViewById(R.id.header).setBackground(new WaveDrawable(0xFF6A4CFF, 0xFF22BFAF, Ui.dp(this, 34)));
+
+        panelTurn = findViewById(R.id.panelTurn);
+        panelSwap = findViewById(R.id.panelSwap);
+        panelResult = findViewById(R.id.panelResult);
+        panelEnd = findViewById(R.id.panelEnd);
+        gridTurn = (GridView) findViewById(R.id.gridTurn);
+        gridSwap = (GridView) findViewById(R.id.gridSwap);
+        turnInfo = (TextView) findViewById(R.id.turnInfo);
+        whoLabel = (TextView) findViewById(R.id.whoLabel);
+        whoName = (TextView) findViewById(R.id.whoName);
+        resultText = (TextView) findViewById(R.id.resultText);
+        swapText = (TextView) findViewById(R.id.swapText);
+        endText = (TextView) findViewById(R.id.endText);
+        skipHint = (TextView) findViewById(R.id.skipHint);
+        avatar = (AvatarView) findViewById(R.id.avatar);
+        dice = (DiceView) findViewById(R.id.dice);
+        swapDice = (DiceView) findViewById(R.id.swapDice);
+        swapDice.setFace(1);
+        countdown = (ProgressBar) findViewById(R.id.countdown);
+        btnSpeak = findViewById(R.id.btnSpeak);
+
+        turnAdapter = new TileAdapter(this);
+        swapAdapter = new TileAdapter(this);
+        gridTurn.setAdapter(turnAdapter);
+        gridSwap.setAdapter(swapAdapter);
+
+        gridTurn.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                onGiftTapped(turnAdapter.getItem(position));
+            }
+        });
+        gridSwap.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                onSwapChosen(swapAdapter.getItem(position));
+            }
+        });
+        findViewById(R.id.btnNoSwap).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onSwapChosen(-1);
+            }
+        });
+        panelResult.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (resultActive) {
+                    speaker.stop();
+                    timeUp = true;
+                    speechDone = true;
+                    maybeAdvance();
+                }
+            }
+        });
+        findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        findViewById(R.id.btnHome).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        btnSpeak.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean on = !store.speechEnabled();
+                store.setSpeechEnabled(on);
+                if (!on) {
+                    speaker.stop();
+                    speechDone = true;
+                    maybeAdvance();
+                }
+                updateSpeakButton();
+                Dialogs.toast(GameActivity.this, on ? "Vorlesen an" : "Vorlesen aus");
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        game = store.currentGame();
+        if (!game.isStarted() || game.players.size() < 2) {
+            finish();
+            return;
+        }
+        busy = false;
+        updateSpeakButton();
+        render(true);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopResult();
+        speaker.stop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacksAndMessages(null);
+        speaker.shutdown();
+    }
+
+    // ------------------------------------------------------------------ Anzeige
+
+    private void updateSpeakButton() {
+        btnSpeak.setAlpha(store.speechEnabled() ? 1f : 0.4f);
+    }
+
+    private void show(View panel) {
+        panelTurn.setVisibility(panel == panelTurn ? View.VISIBLE : View.GONE);
+        panelSwap.setVisibility(panel == panelSwap ? View.VISIBLE : View.GONE);
+        panelResult.setVisibility(panel == panelResult ? View.VISIBLE : View.GONE);
+        panelEnd.setVisibility(panel == panelEnd ? View.VISIBLE : View.GONE);
+    }
+
+    private void setHeader(int playerIndex, String label) {
+        if (playerIndex < 0 || playerIndex >= game.players.size()) playerIndex = 0;
+        Player p = game.players.get(playerIndex);
+        whoLabel.setText(label);
+        whoName.setText(p.name);
+        avatar.setSeed(p.avatarSeed);
+        int n = game.players.size();
+        turnInfo.setText("Zug " + Math.max(1, game.turns + (Game.PHASE_TURN.equals(game.phase) ? 1 : 0))
+                + "  ·  " + game.unwrapped.size() + " von " + n + " ausgepackt");
+    }
+
+    private static int columnsFor(int n) {
+        if (n <= 4) return 2;
+        if (n <= 9) return 3;
+        return 4;
+    }
+
+    /** Zeigt den gespeicherten Zustand an. {@code resumed}: Ergebnis erneut (statisch) anzeigen. */
+    private void render(boolean resumed) {
+        String ph = game.phase;
+        if (Game.PHASE_TURN.equals(ph)) {
+            setHeader(game.current, "Am Zug");
+            List<Integer> ids = game.giftIdsSorted();
+            gridTurn.setNumColumns(columnsFor(ids.size()));
+            turnAdapter.setItems(ids, game.unwrapped);
+            show(panelTurn);
+        } else if (Game.PHASE_SWAP.equals(ph)) {
+            showSwap(resumed);
+        } else if (Game.PHASE_RESULT.equals(ph)) {
+            setHeader(game.lastPlayer, "Hat gewürfelt");
+            dice.setFace(game.lastRoll > 0 ? game.lastRoll : 1);
+            showResult(game.lastText);
+        } else if (Game.PHASE_FINISHED.equals(ph)) {
+            showEnd(!resumed);
+        }
+    }
+
+    private void showSwap(boolean speak) {
+        setHeader(game.lastPlayer, "Tauscht");
+        swapText.setText(game.lastText);
+        List<Integer> ids = new ArrayList<>(game.giftIdsSorted());
+        ids.remove(Integer.valueOf(game.swapGift));
+        gridSwap.setNumColumns(columnsFor(ids.size()));
+        swapAdapter.setItems(ids, game.unwrapped);
+        show(panelSwap);
+        if (speak) speak(game.lastText, null);
+    }
+
+    private void showEnd(boolean speak) {
+        int last = game.lastPlayer >= 0 ? game.lastPlayer : game.current;
+        setHeader(last, "Zuletzt gewürfelt");
+        endText.setText(game.lastText.length() > 0 ? game.lastText
+                : "Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk vor sich.");
+        show(panelEnd);
+        if (speak) speak(game.lastText, null);
+    }
+
+    // ---------------------------------------------------------------- Aktionen
+
+    private void onGiftTapped(int colorId) {
+        if (busy || !Game.PHASE_TURN.equals(game.phase)) return;
+        busy = true;
+        final int roll = GameEngine.roll(game, colorId);
+        store.touchAndSave(game); // Ergebnis sofort sichern
+
+        setHeader(game.lastPlayer, "Würfelt …");
+        resultText.setText("");
+        countdown.setVisibility(View.INVISIBLE);
+        skipHint.setVisibility(View.INVISIBLE);
+        show(panelResult);
+        dice.roll(roll, new Runnable() {
+            @Override
+            public void run() {
+                busy = false;
+                if (isFinishing()) return;
+                if (Game.PHASE_SWAP.equals(game.phase)) {
+                    showSwap(true);
+                } else if (Game.PHASE_FINISHED.equals(game.phase)) {
+                    showEnd(true);
+                } else {
+                    setHeader(game.lastPlayer, "Hat gewürfelt");
+                    showResult(game.lastText);
+                }
+            }
+        });
+    }
+
+    private void onSwapChosen(int otherGift) {
+        if (busy || !Game.PHASE_SWAP.equals(game.phase)) return;
+        GameEngine.swap(game, otherGift);
+        store.touchAndSave(game);
+        if (Game.PHASE_FINISHED.equals(game.phase)) {
+            showEnd(true);
+        } else {
+            setHeader(game.lastPlayer, "Hat getauscht");
+            dice.setFace(1);
+            showResult(game.lastText);
+        }
+    }
+
+    /** Ergebnis anzeigen, vorlesen und nach der eingestellten Zeit weiter zum nächsten Spieler. */
+    private void showResult(String text) {
+        stopResult();
+        resultText.setText(text);
+        countdown.setVisibility(View.VISIBLE);
+        skipHint.setVisibility(View.VISIBLE);
+        countdown.setProgress(1000);
+        show(panelResult);
+
+        resultActive = true;
+        timeUp = false;
+        speechDone = false;
+        resultStart = SystemClock.uptimeMillis();
+        resultDuration = Math.max(1, store.resultSeconds()) * 1000L;
+        handler.post(tick);
+        speak(text, new Runnable() {
+            @Override
+            public void run() {
+                speechDone = true;
+                maybeAdvance();
+            }
+        });
+    }
+
+    private void speak(String text, Runnable done) {
+        if (store.speechEnabled() && text != null && text.length() > 0) {
+            speaker.speak(text, store.speechRate(), done);
+        } else if (done != null) {
+            handler.post(done);
+        }
+    }
+
+    private void stopResult() {
+        resultActive = false;
+        handler.removeCallbacks(tick);
+    }
+
+    /** Weiter erst, wenn die Anzeigezeit abgelaufen UND das Vorlesen fertig ist. */
+    private void maybeAdvance() {
+        if (!resultActive || !timeUp || !speechDone) return;
+        stopResult();
+        GameEngine.continueAfterResult(game);
+        store.touchAndSave(game);
+        render(false);
+    }
+}

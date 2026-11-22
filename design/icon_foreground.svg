@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <defs>
+    <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3BF0DE"/>
+      <stop offset="1" stop-color="#0B8FA8"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B1D6E"/>
+      <stop offset="0.55" stop-color="#1A0B33"/>
+      <stop offset="1" stop-color="#FF4F9A"/>
+    </linearGradient>
+    <linearGradient id="beard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3DAFF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(54,54) scale(0.67) translate(-54,-54.5)" stroke="#170A2B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ohren -->
+    <ellipse cx="31" cy="62" rx="5" ry="6.5" fill="#F7A98A"/>
+    <ellipse cx="77" cy="62" rx="5" ry="6.5" fill="#F7A98A"/>
+    <!-- Gesicht -->
+    <ellipse cx="54" cy="62" rx="22" ry="16" fill="#FFC9A3"/>
+    <!-- Bart -->
+    <path d="M31,63 C31,80 40,93 54,100 C68,93 77,80 77,63 C72,70 66,72 61,71 C58,74 50,74 47,71 C42,72 36,70 31,63 Z" fill="url(#beard)"/>
+    <path d="M42,84 C46,88 50,90 54,91 M58,82 C62,85 64,86 66,86" fill="none" stroke-width="2" stroke="#B9A9E6"/>
+    <!-- Schnurrbart -->
+    <path d="M54,71 C49,66 40,67 37,73 C42,72 47,75 54,74 C61,75 66,72 71,73 C68,67 59,66 54,71 Z" fill="#FFFFFF"/>
+    <!-- Nase -->
+    <circle cx="54" cy="66" r="6.5" fill="#FF8F7A"/>
+    <circle cx="51.8" cy="63.8" r="1.8" fill="#FFFFFF" stroke="none" opacity="0.8"/>
+    <!-- Mütze -->
+    <path d="M28,53 C30,34 44,18 64,9 C70,6.5 76,10 73,15 C66,26 72,40 80,53 Z" fill="url(#hat)"/>
+    <path d="M44,30 C50,24 56,19 62,15" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity="0.7"/>
+    <rect x="25" y="48" width="58" height="10" rx="5" fill="#FF3E8A"/>
+    <circle cx="72" cy="12" r="5.5" fill="#FFE45C"/>
+    <!-- Sonnenbrille -->
+    <path d="M33,57 L75,57" fill="none" stroke-width="3"/>
+    <path d="M35,57 L50,57 C50,64 47,67 42,67 C37,67 35,63 35,57 Z" fill="url(#lens)"/>
+    <path d="M58,57 L73,57 C73,63 71,67 66,67 C61,67 58,64 58,57 Z" fill="url(#lens)"/>
+    <path d="M38,59.5 L43,59.5 M61,59.5 L66,59.5" stroke="#FFFFFF" stroke-width="1.6" opacity="0.85"/>
+  </g>
+</svg>

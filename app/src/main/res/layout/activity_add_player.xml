@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipToPadding="false"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/pad_screen"
+    android:paddingTop="12dp"
+    android:paddingRight="@dimen/pad_screen"
+    android:paddingBottom="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <include layout="@layout/top_bar" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp">
+
+            <de.wichtelwuerfel.app.AvatarView
+                android:id="@+id/avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/new_avatar" />
+
+            <TextView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="bottom|right"
+                android:background="@drawable/bg_btn_teal"
+                android:elevation="3dp"
+                android:gravity="center"
+                android:tag="keep"
+                android:text="↻"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+        </FrameLayout>
+
+        <EditText
+            android:id="@+id/name"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_marginLeft="14dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input"
+            android:hint="@string/player_name_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLines="1"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:tag="bold"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:tag="display"
+        android:text="@string/pick_color"
+        android:textColor="@color/ink"
+        android:textSize="18sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/pick_color_hint"
+        android:textColor="@color/ink_soft"
+        android:textSize="13sp" />
+
+    <GridView
+        android:id="@+id/grid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:cacheColorHint="#00000000"
+        android:fadingEdgeLength="20dp"
+        android:horizontalSpacing="2dp"
+        android:listSelector="#00000000"
+        android:numColumns="4"
+        android:requiresFadingEdge="vertical"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="2dp" />
+
+    <Button
+        android:id="@+id/btnSave"
+        style="@style/BigButton"
+        android:layout_width="match_parent"
+        android:tag="display"
+        android:text="@string/save_player" />
+</LinearLayout>

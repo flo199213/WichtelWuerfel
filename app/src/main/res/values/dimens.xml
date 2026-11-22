@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_card">22dp</dimen>
+    <dimen name="radius_btn">20dp</dimen>
+    <dimen name="pad_screen">18dp</dimen>
+    <dimen name="icon_btn">44dp</dimen>
+</resources>

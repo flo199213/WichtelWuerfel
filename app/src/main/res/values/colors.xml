@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFF6EE</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#F3EEFF</color>
+    <color name="ink">#2B2540</color>
+    <color name="ink_soft">#6E6787</color>
+    <color name="primary">#6A4CFF</color>
+    <color name="primary_dark">#4B30D9</color>
+    <color name="primary_soft">#E6E0FF</color>
+    <color name="coral">#FF7657</color>
+    <color name="coral_dark">#E5583A</color>
+    <color name="teal">#22BFAF</color>
+    <color name="sun">#FFC53D</color>
+    <color name="danger">#E5484D</color>
+    <color name="divider">#ECE6F5</color>
+    <color name="transparent">#00000000</color>
+</resources>

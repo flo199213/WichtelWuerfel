@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wichtel Würfel</string>
+
+    <!-- Allgemein -->
+    <string name="back">Zurück</string>
+    <string name="delete">Löschen</string>
+    <string name="save">Speichern</string>
+    <string name="print">Farbkacheln drucken</string>
+    <string name="settings">Einstellungen</string>
+    <string name="options">Optionen</string>
+
+    <!-- Startseite -->
+    <string name="game_name_hint">Name des Spiels</string>
+    <string name="add_player">Spieler hinzufügen</string>
+    <string name="players_title">Spieler am Tisch</string>
+    <string name="players_hint">In Sitzreihenfolge im Uhrzeigersinn – der Nächste in der Liste ist jeweils der linke Nachbar. Antippen zum Umbenennen.</string>
+    <string name="players_empty">Noch keine Spieler.\nTippe auf „Spieler hinzufügen“ – jeder wählt dabei heimlich die Farbe seines Geschenks.</string>
+    <string name="start_game">Spiel starten</string>
+    <string name="move_up">Nach oben verschieben</string>
+
+    <!-- Spieler anlegen -->
+    <string name="new_avatar">Anderes Bild würfeln</string>
+    <string name="player_name_hint">Name</string>
+    <string name="pick_color">Farbe deines Geschenks</string>
+    <string name="pick_color_hint">Bitte heimlich wählen – niemand sollte zusehen. Die Farbe wird nie wieder angezeigt.</string>
+    <string name="save_player">Spieler speichern</string>
+
+    <!-- Spiel -->
+    <string name="your_turn">Am Zug</string>
+    <string name="speech_toggle">Vorlesen an/aus</string>
+    <string name="tap_gift">Welches Geschenk liegt vor dir?</string>
+    <string name="tap_gift_hint">Tippe auf die Farbe – dann wird gewürfelt.</string>
+    <string name="swap_question">Gegen welches Geschenk wurde getauscht?</string>
+    <string name="no_swap">Nicht getauscht</string>
+    <string name="tap_to_skip">Antippen zum Überspringen</string>
+    <string name="finished_title">Geschafft!</string>
+    <string name="to_home">Zur Startseite</string>
+
+    <!-- Drucken -->
+    <string name="print_question">Für wie viele Spieler sollen Farbkacheln gedruckt werden?</string>
+    <string name="print_preview">Vorschau</string>
+    <string name="print_now">Drucken</string>
+
+    <!-- Einstellungen -->
+    <string name="games_title">Spiele</string>
+    <string name="games_hint">Namen direkt antippen zum Ändern. Laden · Bearbeiten (Admin) · Löschen</string>
+    <string name="new_game">Neues Spiel anlegen</string>
+    <string name="current">aktuell</string>
+    <string name="load">Laden</string>
+    <string name="edit_admin">Bearbeiten (Admin-Passwort)</string>
+
+    <!-- Optionen -->
+    <string name="opt_timeout">Anzeigedauer Ergebnis</string>
+    <string name="opt_timeout_hint">So lange bleibt das Würfelergebnis stehen.</string>
+    <string name="opt_speech">Ergebnis vorlesen</string>
+    <string name="opt_speed">Tempo</string>
+    <string name="opt_test">Probe hören</string>
+    <string name="opt_font">Schrift der Überschriften</string>
+    <string name="opt_admin">Admin-Passwort</string>
+
+    <!-- Admin -->
+    <string name="admin_current">Am Zug:</string>
+    <string name="admin_hint">Änderungen werden automatisch getauscht, damit jeder Spieler immer genau ein Geschenk hat.</string>
+    <string name="admin_lies">Liegt vor:</string>
+    <string name="admin_unwrapped">Ausgepackt</string>
+    <string name="admin_owner">Gehört:</string>
+    <string name="admin_reveal">Antippen zum Anzeigen</string>
+    <string name="admin_reset">Zurücksetzen</string>
+</resources>

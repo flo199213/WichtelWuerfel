@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="14dp"
+    android:paddingRight="8dp">
+
+    <TextView
+        android:id="@+id/seat"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_btn_soft"
+        android:gravity="center"
+        android:tag="bold"
+        android:textColor="@color/primary_dark"
+        android:textSize="12sp" />
+
+    <de.wichtelwuerfel.app.AvatarView
+        android:id="@+id/avatar"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_marginLeft="10dp" />
+
+    <TextView
+        android:id="@+id/name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:tag="bold"
+        android:textColor="@color/ink"
+        android:textSize="18sp" />
+
+    <ImageButton
+        android:id="@+id/btnUp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/move_up"
+        android:padding="9dp"
+        android:rotation="90"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_back" />
+
+    <ImageButton
+        android:id="@+id/btnDelete"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/delete"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_trash" />
+</LinearLayout>

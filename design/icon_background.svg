@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B145E"/>
+      <stop offset="0.45" stop-color="#B0247A"/>
+      <stop offset="0.75" stop-color="#FF4F7B"/>
+      <stop offset="1" stop-color="#FF9F45"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE45C"/>
+      <stop offset="1" stop-color="#FF5E8E"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#sky)"/>
+  <circle cx="54" cy="70" r="31" fill="url(#sun)"/>
+  <g fill="#E8366F">
+    <rect x="20" y="74" width="68" height="2.2"/>
+    <rect x="20" y="80" width="68" height="3"/>
+    <rect x="20" y="87" width="68" height="4"/>
+    <rect x="20" y="95" width="68" height="5"/>
+  </g>
+  <!-- Palmen-Silhouetten -->
+  <g fill="#2A0E45">
+    <path d="M14,108 C15,92 17,80 21,70 L23,70.6 C20,81 18.5,93 18,108 Z"/>
+    <path d="M22,70 C16,64 8,64 3,68 C9,64 16,66 21,71 Z M22,70 C18,62 12,59 6,60 C12,58 19,62 22.5,69 Z M22,70 C24,62 30,58 37,59 C31,60 26,64 23,70.5 Z M22,70 C28,65 35,66 39,71 C34,68 28,68 23,71 Z M22,70 C21,63 22,57 26,53 C24,58 23.5,64 23,70 Z"/>
+    <path d="M94,108 C93.5,95 92,85 89,77 L91,76.4 C94,84 96,95 97.5,108 Z"/>
+    <path d="M90,77 C95,71 102,71 107,74 C101,71.5 95,73 90.8,78 Z M90,77 C93,70 98,67 104,67.5 C98,67 93,71 90.5,77.5 Z M90,77 C88,70 83,66 77,66.5 C83,67 87,71 89.5,77.5 Z M90,77 C85,72 79,72.5 75,76 C80,73.5 85,74 89.8,78 Z"/>
+  </g>
+</svg>
