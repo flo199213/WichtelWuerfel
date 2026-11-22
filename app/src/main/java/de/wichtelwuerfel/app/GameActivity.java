@@ -211,9 +211,16 @@ public class GameActivity extends Activity {
         avatar.setSeed(p.avatarSeed);
         int n = game.players.size();
         int pool = game.poolGifts().size();
-        turnInfo.setText("Zug " + Math.max(1, game.turns + (Game.PHASE_TURN.equals(game.phase) ? 1 : 0))
+        String info = "Zug " + Math.max(1, game.turns + (Game.PHASE_TURN.equals(game.phase) ? 1 : 0))
                 + (pool > 0 ? "  ·  " + pool + " im Pool" : "")
-                + "  ·  " + game.unwrapped.size() + " von " + n + " ausgepackt");
+                + "  ·  " + game.unwrapped.size() + " von " + n + " ausgepackt";
+        if (store.debugOn() && Game.PHASE_TURN.equals(game.phase)) {
+            // Debug: Wahrscheinlichkeiten des nächsten Wurfs (für das Geschenk laut Spielverlauf)
+            double[] pr = GameEngine.probabilities(game, game.current, game.giftAt.get(game.current),
+                    store.rules(elapsedPlay()));
+            info += "\n" + GameEngine.probabilityText(pr);
+        }
+        turnInfo.setText(info);
     }
 
     /** Zeigt den gespeicherten Zustand an. {@code resumed}: Ergebnis erneut (statisch) anzeigen. */
@@ -280,7 +287,28 @@ public class GameActivity extends Activity {
 
     // ---------------------------------------------------------------- Aktionen
 
-    private void onGiftTapped(int colorId) {
+    private void onGiftTapped(final int colorId) {
+        if (busy || !Game.PHASE_TURN.equals(game.phase)) return;
+        int expected = game.giftAt.get(game.current);
+        int tapped = colorId == GiftTileView.NO_GIFT ? Game.NONE : colorId;
+        if (tapped != expected) {
+            String exp = expected == Game.NONE ? "kein Geschenk" : Game.giftLabel(expected);
+            String tap = tapped == Game.NONE ? "kein Geschenk" : Game.giftLabel(tapped);
+            Dialogs.confirm(this, "Wirklich sicher?",
+                    "Laut Spielverlauf liegt vor " + game.players.get(game.current).name + " " + exp + ".\n\n"
+                            + "Ausgewählt wurde " + tap + ". Stimmt das wirklich?",
+                    "Ja, würfeln", new Runnable() {
+                        @Override
+                        public void run() {
+                            doRoll(colorId);
+                        }
+                    });
+            return;
+        }
+        doRoll(colorId);
+    }
+
+    private void doRoll(int colorId) {
         if (busy || !Game.PHASE_TURN.equals(game.phase)) return;
         busy = true;
         final int roll = GameEngine.roll(game, colorId, store.rules(elapsedPlay()));

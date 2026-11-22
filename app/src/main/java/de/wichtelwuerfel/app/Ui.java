@@ -11,6 +11,9 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.AbsListView;
+import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 /** Kleine UI-Helfer: Schriften, Maße, Systemleisten-Abstände. */
@@ -93,6 +96,12 @@ public final class Ui {
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
+            // Schatten (elevation) nicht am Rand der Eltern-View eckig abschneiden.
+            // Scroll-Container müssen ihren Inhalt aber weiterhin beschneiden.
+            if (!(g instanceof ScrollView) && !(g instanceof AbsListView) && !(g instanceof Spinner)) {
+                g.setClipChildren(false);
+                g.setClipToPadding(false);
+            }
             for (int i = 0; i < g.getChildCount(); i++) applyFonts(g.getChildAt(i));
         }
     }

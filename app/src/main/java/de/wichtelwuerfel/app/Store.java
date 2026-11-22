@@ -246,6 +246,10 @@ public final class Store {
     public String voiceName(boolean female) { return prefs.getString(female ? "voiceF" : "voiceM", ""); }
     public void setVoiceName(boolean female, String name) { prefs.edit().putString(female ? "voiceF" : "voiceM", name).apply(); }
 
+    /** Debug-Anzeige der Würfel-Wahrscheinlichkeiten im Spiel (nur per Admin-Passwort schaltbar). */
+    public boolean debugOn() { return prefs.getBoolean("debug", false); }
+    public void setDebugOn(boolean v) { prefs.edit().putBoolean("debug", v).apply(); }
+
     public String displayFont() {
         return prefs.getString("font", FONT_ARCHIVO);
     }

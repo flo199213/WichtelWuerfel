@@ -188,22 +188,8 @@ public final class GameEngine {
         boolean pool = poolPhase(g);
         boolean hasGift = tappedGift != Game.NONE;
 
-        boolean steered = false;
-        int roll;
-        if (pool) {
-            // Verteilphase: die 6 bedeutet "aus dem Pool aussuchen" – mit erhöhter, einstellbarer Chance
-            double p6 = Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0));
-            roll = RANDOM.nextDouble() < p6 ? 6 : 1 + RANDOM.nextInt(5);
-        } else if (allUnwrapped(g) && !isOver(g)) {
-            // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
-            roll = steeredRoll(g);
-            steered = true;
-        } else if (sixAllowed(g, p, tappedGift)) {
-            double p6 = sixProbability(g, p, rules);
-            roll = RANDOM.nextDouble() < p6 ? 6 : 1 + RANDOM.nextInt(5);
-        } else {
-            roll = 1 + RANDOM.nextInt(5);
-        }
+        boolean steered = !pool && allUnwrapped(g) && !isOver(g);
+        int roll = sample(probabilities(g, p, tappedGift, rules));
 
         g.lastPlayer = p;
         g.lastRoll = roll;
@@ -379,7 +365,71 @@ public final class GameEngine {
      * Sucht das Würfelergebnis, mit dem theoretisch am schnellsten jeder ein fremdes Geschenk hat
      * (Tiefensuche über die nächsten Züge; bei einer 1 wird ein optimaler Tausch angenommen).
      */
+    /**
+     * Wahrscheinlichkeiten für den nächsten Wurf (Index 1..6) – exakt so, wie {@link #roll} würfelt.
+     *
+     * @param gift Geschenk vor dem Spieler oder {@link Game#NONE}
+     */
+    public static double[] probabilities(Game g, int seat, int gift, Rules rules) {
+        double[] pr = new double[7];
+        if (poolPhase(g)) {
+            // Verteilphase: die 6 bedeutet "aus dem Pool aussuchen" – mit erhöhter, einstellbarer Chance
+            double p6 = Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0));
+            fill(pr, p6);
+        } else if (allUnwrapped(g) && !isOver(g)) {
+            // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
+            int a = steeredAction(g);
+            if (a == A_LEFT) pr[2] = pr[4] = 0.5;
+            else if (a == A_RIGHT) pr[3] = pr[5] = 0.5;
+            else pr[1] = 1.0;
+        } else if (gift != Game.NONE && sixAllowed(g, seat, gift)) {
+            fill(pr, sixProbability(g, seat, rules));
+        } else {
+            fill(pr, 0);
+        }
+        return pr;
+    }
+
+    private static void fill(double[] pr, double p6) {
+        for (int i = 1; i <= 5; i++) pr[i] = (1 - p6) / 5.0;
+        pr[6] = p6;
+    }
+
+    private static int sample(double[] pr) {
+        double x = RANDOM.nextDouble(), acc = 0;
+        for (int i = 1; i <= 6; i++) {
+            acc += pr[i];
+            if (x < acc) return i;
+        }
+        for (int i = 6; i >= 1; i--) if (pr[i] > 0) return i;
+        return 1;
+    }
+
+    /** Wahrscheinlichkeiten kompakt als Text, z. B. "1–5: 13 % · 6: 35 %". */
+    public static String probabilityText(double[] pr) {
+        StringBuilder sb = new StringBuilder();
+        int i = 1;
+        while (i <= 6) {
+            if (pr[i] <= 0) {
+                i++;
+                continue;
+            }
+            int j = i;
+            while (j + 1 <= 6 && Math.abs(pr[j + 1] - pr[i]) < 1e-9) j++;
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(i);
+            if (j > i) sb.append(j == i + 1 ? "," : "–").append(j);
+            sb.append(": ").append(Math.round(pr[i] * 1000) / 10.0).append(" %");
+            i = j + 1;
+        }
+        return sb.toString().replace('.', ',');
+    }
+
     static int steeredRoll(Game g) {
+        return rollFor(steeredAction(g));
+    }
+
+    static int steeredAction(Game g) {
         int n = g.players.size();
         int[] perm = new int[n];
         int[] own = new int[n];
@@ -390,19 +440,19 @@ public final class GameEngine {
         int cur = g.current;
         int maxDepth = n <= 8 ? 5 : n <= 14 ? 4 : 3;
         for (int d = 1; d <= maxDepth; d++) {
-            if (solvable(rot(perm, 1), own, (cur + 1) % n, d - 1)) return rollFor(A_LEFT);
-            if (solvable(rot(perm, -1), own, (cur + 1) % n, d - 1)) return rollFor(A_RIGHT);
+            if (solvable(rot(perm, 1), own, (cur + 1) % n, d - 1)) return A_LEFT;
+            if (solvable(rot(perm, -1), own, (cur + 1) % n, d - 1)) return A_RIGHT;
             for (int q = 0; q < n; q++) {
                 if (q == cur) continue;
-                if (solvable(swapped(perm, cur, q), own, (cur + 1) % n, d - 1)) return rollFor(A_SWAP);
+                if (solvable(swapped(perm, cur, q), own, (cur + 1) % n, d - 1)) return A_SWAP;
             }
         }
         // Rückfall: Aktion, die die meisten Spieler mit eigenem Geschenk "erlöst"
         int fl = fixedPoints(rot(perm, 1), own), fr = fixedPoints(rot(perm, -1), own);
         int fs = Integer.MAX_VALUE;
         for (int q = 0; q < n; q++) if (q != cur) fs = Math.min(fs, fixedPoints(swapped(perm, cur, q), own));
-        if (fs < fl && fs < fr) return rollFor(A_SWAP);
-        return fl <= fr ? rollFor(A_LEFT) : rollFor(A_RIGHT);
+        if (fs < fl && fs < fr) return A_SWAP;
+        return fl <= fr ? A_LEFT : A_RIGHT;
     }
 
     private static int rollFor(int action) {

@@ -65,6 +65,8 @@
     <string name="opt_six_hint">In der Verteilphase (Pool nicht leer) gilt eine eigene, erhöhte Chance. Danach gilt fürs Auspacken: Grundchance 1 zu 6 (ca. 17 %), die mit der Spielzeit steigt (höchstens 50 %). Gezählt wird nur die Zeit im Spielbildschirm.</string>
     <string name="opt_font">Schrift der Überschriften</string>
     <string name="opt_admin">Admin-Passwort</string>
+    <string name="opt_debug">Debug-Anzeige</string>
+    <string name="opt_debug_hint">Zeigt im Spiel oben in der kleinen Infozeile, mit welcher Wahrscheinlichkeit beim nächsten Wurf welche Zahl kommt. Umschalten nur mit Admin-Passwort.</string>
 
     <!-- Admin -->
     <string name="admin_current">Am Zug:</string>

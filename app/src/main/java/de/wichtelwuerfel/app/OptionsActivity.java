@@ -130,6 +130,25 @@ public class OptionsActivity extends Activity {
                                 @Override
                                 public void run() {
                                     updateAdmin();
+
+        final Switch dbg = (Switch) findViewById(R.id.debugSwitch);
+        dbg.setChecked(store.debugOn());
+        dbg.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, final boolean checked) {
+                if (checked == store.debugOn()) return;
+                // Zurückschalten, bis das Passwort bestätigt ist
+                dbg.setChecked(!checked);
+                Dialogs.adminGate(OptionsActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        store.setDebugOn(checked);
+                        dbg.setChecked(checked);
+                        Dialogs.toast(OptionsActivity.this, checked ? "Debug-Anzeige an" : "Debug-Anzeige aus");
+                    }
+                });
+            }
+        });
                                 }
                             });
                 } else {
@@ -144,6 +163,25 @@ public class OptionsActivity extends Activity {
             }
         });
         updateAdmin();
+
+        final Switch dbg = (Switch) findViewById(R.id.debugSwitch);
+        dbg.setChecked(store.debugOn());
+        dbg.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, final boolean checked) {
+                if (checked == store.debugOn()) return;
+                // Zurückschalten, bis das Passwort bestätigt ist
+                dbg.setChecked(!checked);
+                Dialogs.adminGate(OptionsActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        store.setDebugOn(checked);
+                        dbg.setChecked(checked);
+                        Dialogs.toast(OptionsActivity.this, checked ? "Debug-Anzeige an" : "Debug-Anzeige aus");
+                    }
+                });
+            }
+        });
 
         ((TextView) findViewById(R.id.about)).setText(
                 "Wichtel Würfel 1.0 · funktioniert komplett offline\nSchriften: Archivo Black, Comic Relief, Anton, Poppins (SIL Open Font License)");
