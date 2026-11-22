@@ -7,8 +7,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.AdapterView;
-import android.widget.GridView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -28,8 +26,9 @@ public class GameActivity extends Activity {
     private Speaker speaker;
 
     private View panelTurn, panelSwap, panelResult, panelEnd;
-    private GridView gridTurn, gridSwap;
-    private TileAdapter turnAdapter, swapAdapter;
+    private TileGrid gridTurn, gridSwap;
+    private TextView swapQuestion;
+    private android.widget.Button btnNoSwap;
     private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint, turnTitle, turnHint;
     private AvatarView avatar;
     private DiceView dice, swapDice;
@@ -74,8 +73,10 @@ public class GameActivity extends Activity {
         panelSwap = findViewById(R.id.panelSwap);
         panelResult = findViewById(R.id.panelResult);
         panelEnd = findViewById(R.id.panelEnd);
-        gridTurn = (GridView) findViewById(R.id.gridTurn);
-        gridSwap = (GridView) findViewById(R.id.gridSwap);
+        gridTurn = (TileGrid) findViewById(R.id.gridTurn);
+        gridSwap = (TileGrid) findViewById(R.id.gridSwap);
+        swapQuestion = (TextView) findViewById(R.id.swapQuestion);
+        btnNoSwap = (android.widget.Button) findViewById(R.id.btnNoSwap);
         turnInfo = (TextView) findViewById(R.id.turnInfo);
         whoLabel = (TextView) findViewById(R.id.whoLabel);
         whoName = (TextView) findViewById(R.id.whoName);
@@ -92,27 +93,22 @@ public class GameActivity extends Activity {
         countdown = (ProgressBar) findViewById(R.id.countdown);
         btnSpeak = findViewById(R.id.btnSpeak);
 
-        turnAdapter = new TileAdapter(this);
-        swapAdapter = new TileAdapter(this);
-        gridTurn.setAdapter(turnAdapter);
-        gridSwap.setAdapter(swapAdapter);
-
-        gridTurn.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        gridTurn.setOnTileClick(new TileGrid.OnTileClick() {
             @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                onGiftTapped(turnAdapter.getItem(position));
+            public void onTile(int colorId) {
+                onGiftTapped(colorId);
             }
         });
-        gridSwap.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        gridSwap.setOnTileClick(new TileGrid.OnTileClick() {
             @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                onSwapChosen(swapAdapter.getItem(position));
+            public void onTile(int colorId) {
+                onSecondChoice(colorId);
             }
         });
-        findViewById(R.id.btnNoSwap).setOnClickListener(new View.OnClickListener() {
+        btnNoSwap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onSwapChosen(-1);
+                onSecondChoice(-1);
             }
         });
         panelResult.setOnClickListener(new View.OnClickListener() {
@@ -220,28 +216,21 @@ public class GameActivity extends Activity {
                 + "  ·  " + game.unwrapped.size() + " von " + n + " ausgepackt");
     }
 
-    private static int columnsFor(int n) {
-        if (n <= 4) return 2;
-        if (n <= 9) return 3;
-        return 4;
-    }
-
     /** Zeigt den gespeicherten Zustand an. {@code resumed}: Ergebnis erneut (statisch) anzeigen. */
     private void render(boolean resumed) {
         String ph = game.phase;
         if (Game.PHASE_TURN.equals(ph)) {
             setHeader(game.current, "Am Zug");
-            boolean pick = GameEngine.mustPick(game);
-            turnTitle.setText(pick ? "Nimm dir ein Geschenk aus dem Pool!" : "Welches Geschenk liegt vor dir?");
-            turnHint.setText(pick ? "Tippe an, welches Geschenk du genommen hast – dann wird gewürfelt."
+            boolean none = GameEngine.hasNoGift(game);
+            turnTitle.setText(none ? "Noch kein Geschenk vor dir?" : "Welches Geschenk liegt vor dir?");
+            turnHint.setText(none ? "Tippe auf „Kein Geschenk“ – dann wird gewürfelt. Mit einer 6 darfst du dir eins aus dem Pool nehmen."
                     : "Tippe auf die Farbe – dann wird gewürfelt.");
-            List<Integer> ids = GameEngine.turnChoices(game);
-            gridTurn.setNumColumns(columnsFor(ids.size()));
-            turnAdapter.setItems(ids, game.unwrapped);
-            turnAdapter.setPool(pick ? ids : null);
+            gridTurn.setItems(GameEngine.turnChoices(game), game.unwrapped, null);
             show(panelTurn);
         } else if (Game.PHASE_SWAP.equals(ph)) {
             showSwap(resumed);
+        } else if (Game.PHASE_PICK.equals(ph)) {
+            showPick(resumed);
         } else if (Game.PHASE_RESULT.equals(ph)) {
             setHeader(game.lastPlayer, "Hat gewürfelt");
             dice.setFace(game.lastRoll > 0 ? game.lastRoll : 1);
@@ -253,11 +242,29 @@ public class GameActivity extends Activity {
 
     private void showSwap(boolean speak) {
         setHeader(game.lastPlayer, "Tauscht");
+        swapDice.setFace(1);
         swapText.setText(game.lastText);
         List<Integer> ids = GameEngine.swapTargets(game);
-        gridSwap.setNumColumns(columnsFor(ids.size()));
-        swapAdapter.setItems(ids, game.unwrapped);
-        swapAdapter.setPool(game.poolGifts());
+        swapQuestion.setText(ids.isEmpty() ? "Auf dem Tisch liegt noch nichts zum Tauschen."
+                : "Gegen welches Geschenk wurde getauscht?");
+        gridSwap.setItems(ids, game.unwrapped, null);
+        btnNoSwap.setText("Nicht getauscht");
+        btnNoSwap.setVisibility(View.VISIBLE);
+        show(panelSwap);
+        if (speak) speak(game.lastText, null);
+    }
+
+    /** 6 in der Verteilphase: Geschenk aus dem Pool aussuchen. */
+    private void showPick(boolean speak) {
+        setHeader(game.lastPlayer, "Sucht aus");
+        swapDice.setFace(6);
+        swapText.setText(game.lastText);
+        boolean hasGift = game.lastPlayer >= 0 && game.giftAt.get(game.lastPlayer) != Game.NONE;
+        List<Integer> pool = game.poolGifts();
+        swapQuestion.setText("Welches Geschenk aus dem Pool wurde genommen?");
+        gridSwap.setItems(pool, game.unwrapped, pool);
+        btnNoSwap.setText("Eigenes behalten");
+        btnNoSwap.setVisibility(hasGift ? View.VISIBLE : View.GONE);
         show(panelSwap);
         if (speak) speak(game.lastText, null);
     }
@@ -291,6 +298,8 @@ public class GameActivity extends Activity {
                 if (isFinishing()) return;
                 if (Game.PHASE_SWAP.equals(game.phase)) {
                     showSwap(true);
+                } else if (Game.PHASE_PICK.equals(game.phase)) {
+                    showPick(true);
                 } else if (Game.PHASE_FINISHED.equals(game.phase)) {
                     showEnd(true);
                 } else {
@@ -301,15 +310,23 @@ public class GameActivity extends Activity {
         });
     }
 
-    private void onSwapChosen(int otherGift) {
-        if (busy || !Game.PHASE_SWAP.equals(game.phase)) return;
-        GameEngine.swap(game, otherGift);
+    /** Auswahl im Tausch- bzw. Pool-Panel ({@code -1} = nicht getauscht / behalten). */
+    private void onSecondChoice(int gift) {
+        if (busy) return;
+        boolean isPick = Game.PHASE_PICK.equals(game.phase);
+        if (isPick) {
+            GameEngine.pick(game, gift);
+        } else if (Game.PHASE_SWAP.equals(game.phase)) {
+            GameEngine.swap(game, gift);
+        } else {
+            return;
+        }
         store.touchAndSave(game);
         if (Game.PHASE_FINISHED.equals(game.phase)) {
             showEnd(true);
         } else {
-            setHeader(game.lastPlayer, "Hat getauscht");
-            dice.setFace(1);
+            setHeader(game.lastPlayer, isPick ? "Hat ausgesucht" : "Hat getauscht");
+            dice.setFace(isPick ? 6 : 1);
             showResult(game.lastText);
         }
     }

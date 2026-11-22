@@ -14,8 +14,10 @@ import java.util.Random;
  * "Nach links weitergeben" = jedes Geschenk wandert zum nächsten Spieler in der Liste,
  * "nach rechts weitergeben" = zum vorherigen Spieler.
  *
- * Start: Alle Geschenke liegen in der Mitte (Pool). Wer am Zug ist und noch kein Geschenk
- * vor sich hat, nimmt sich eins aus dem Pool und würfelt damit. Bis dahin ist der Platz "unbekannt".
+ * Start: Alle Geschenke liegen in der Mitte (Pool), alle Plätze sind "unbekannt" (leer).
+ * Solange der Pool nicht leer ist, bedeutet eine 6: "Du darfst dir ein Geschenk aus dem Pool aussuchen"
+ * (wer schon eins hat, darf es gegen eins aus dem Pool tauschen). Ausgepackt wird erst,
+ * wenn alle Geschenke verteilt sind.
  */
 public final class GameEngine {
 
@@ -44,6 +46,18 @@ public final class GameEngine {
     }
 
     public static String actionText(int roll) {
+        return actionText(roll, false, false);
+    }
+
+    /**
+     * @param poolPhase   Pool ist noch nicht leer (6 = aussuchen statt auspacken)
+     * @param hasGift     Spieler hat schon ein Geschenk vor sich
+     */
+    public static String actionText(int roll, boolean poolPhase, boolean hasGift) {
+        if (roll == 6 && poolPhase) {
+            return hasGift ? "Du darfst dein Geschenk gegen eins aus dem Pool tauschen!"
+                    : "Du darfst dir ein Geschenk aus dem Pool aussuchen!";
+        }
         switch (roll) {
             case 1: return "Geschenk gegen ein beliebiges anderes tauschen!";
             case 2:
@@ -93,24 +107,30 @@ public final class GameEngine {
 
     // --------------------------------------------------------------- Abfragen
 
-    /** Hat der Spieler am Zug noch kein Geschenk vor sich (muss aus dem Pool nehmen)? */
-    public static boolean mustPick(Game g) {
+    /** Hat der Spieler am Zug (laut App) noch kein Geschenk vor sich? */
+    public static boolean hasNoGift(Game g) {
         return g.giftAt.get(g.current) == Game.NONE;
     }
 
-    /** Geschenke, die der Spieler am Zug antippen kann. */
-    public static List<Integer> turnChoices(Game g) {
-        return mustPick(g) ? g.poolGifts() : g.tableGifts();
+    /** Liegen noch Geschenke im Pool? */
+    public static boolean poolPhase(Game g) {
+        return !g.poolGifts().isEmpty();
     }
 
-    /** Mögliche Tauschpartner nach einer 1. */
+    /**
+     * Kacheln, die der Spieler am Zug antippen kann: alle Geschenke auf dem Tisch und –
+     * solange der Pool nicht leer ist – die Kachel "Kein Geschenk" ({@link GiftTileView#NO_GIFT}).
+     */
+    public static List<Integer> turnChoices(Game g) {
+        List<Integer> ids = new ArrayList<>();
+        if (poolPhase(g)) ids.add(GiftTileView.NO_GIFT);
+        ids.addAll(g.tableGifts());
+        return ids;
+    }
+
+    /** Mögliche Tauschpartner nach einer 1: alle anderen Geschenke auf dem Tisch. */
     public static List<Integer> swapTargets(Game g) {
         List<Integer> ids = new ArrayList<>(g.tableGifts());
-        // Ein ausgepacktes Geschenk kann nicht zurück in den Pool getauscht werden.
-        if (!g.unwrapped.contains(g.swapGift)) {
-            ids.addAll(g.poolGifts());
-            Collections.sort(ids);
-        }
         ids.remove(Integer.valueOf(g.swapGift));
         return ids;
     }
@@ -161,11 +181,17 @@ public final class GameEngine {
     public static int roll(Game g, int tappedGift, Rules rules) {
         int p = g.current;
         String name = g.players.get(p).name;
+        if (tappedGift == GiftTileView.NO_GIFT) tappedGift = Game.NONE;
         takeOrSync(g, p, tappedGift);
+        boolean pool = poolPhase(g);
+        boolean hasGift = tappedGift != Game.NONE;
 
         boolean steered = false;
         int roll;
-        if (allUnwrapped(g) && !isOver(g)) {
+        if (pool) {
+            // Verteilphase: normaler Würfel, die 6 bedeutet "aus dem Pool aussuchen"
+            roll = 1 + RANDOM.nextInt(6);
+        } else if (allUnwrapped(g) && !isOver(g)) {
             // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
             roll = steeredRoll(g);
             steered = true;
@@ -179,13 +205,21 @@ public final class GameEngine {
         g.lastPlayer = p;
         g.lastRoll = roll;
         g.turns++;
-        String head = name + " würfelt die " + roll + ". " + actionText(roll);
-        String logHead = "Zug " + g.turns + ": " + name + " würfelt die " + roll + " mit " + Game.giftLabel(tappedGift)
+        String head = name + " würfelt die " + roll + ". " + actionText(roll, pool, hasGift);
+        String logHead = "Zug " + g.turns + ": " + name + " würfelt die " + roll
+                + (hasGift ? " mit " + Game.giftLabel(tappedGift) : " (ohne Geschenk)")
                 + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "");
+
+        if (roll == 6 && pool) {
+            g.phase = Game.PHASE_PICK;
+            g.lastText = head;
+            g.log(logHead + " → darf " + (hasGift ? "gegen ein Geschenk aus dem Pool tauschen." : "sich ein Geschenk aus dem Pool aussuchen."));
+            return roll;
+        }
 
         switch (roll) {
             case 1:
-                g.swapGift = tappedGift;
+                g.swapGift = tappedGift; // Game.NONE, wenn ohne Geschenk
                 g.phase = Game.PHASE_SWAP;
                 g.lastText = head;
                 g.log(logHead + " → darf tauschen.");
@@ -218,24 +252,57 @@ public final class GameEngine {
         return roll;
     }
 
-    /** Geschenk aus dem Pool nehmen bzw. den gespeicherten Stand an den Tisch angleichen. */
+    /**
+     * Gleicht den gespeicherten Stand an den Tisch an, falls der Spieler etwas anderes antippt,
+     * als die App erwartet ({@code gift} = {@link Game#NONE}: "kein Geschenk vor mir").
+     */
     private static void takeOrSync(Game g, int seat, int gift) {
         String name = g.players.get(seat).name;
         int before = g.giftAt.get(seat);
         if (before == gift) return;
-        int q = g.seatOfGift(gift);
-        if (before == Game.NONE && q < 0) {
-            g.giftAt.set(seat, gift);
-            g.log(name + " nimmt " + Game.giftLabel(gift) + " aus dem Pool.");
-            return;
-        }
-        if (q >= 0) {
-            Collections.swap(g.giftAt, seat, q);
+        if (gift == Game.NONE) {
+            g.giftAt.set(seat, Game.NONE); // bisheriges Geschenk gilt wieder als im Pool
+            g.unwrapped.remove(before);
         } else {
-            g.giftAt.set(seat, gift); // altes Geschenk zurück in den Pool
+            int q = g.seatOfGift(gift);
+            if (q >= 0) Collections.swap(g.giftAt, seat, q);
+            else g.giftAt.set(seat, gift);
         }
-        g.log("Korrektur: Vor " + name + " liegt " + Game.giftLabel(gift) + " (laut App vorher "
-                + (before == Game.NONE ? "keins" : Game.giftLabel(before)) + "). Verteilung: " + g.distribution());
+        g.log("Korrektur: Vor " + name + " liegt " + (gift == Game.NONE ? "kein Geschenk" : Game.giftLabel(gift))
+                + " (laut App vorher " + (before == Game.NONE ? "keins" : Game.giftLabel(before)) + "). Verteilung: "
+                + g.distribution());
+    }
+
+    /**
+     * Abschluss nach einer 6 in der Verteilphase: Geschenk aus dem Pool gewählt.
+     *
+     * @param poolGift gewähltes Pool-Geschenk oder -1 ("behalten", nur wenn man schon eins hat)
+     */
+    public static void pick(Game g, int poolGift) {
+        int p = g.lastPlayer >= 0 ? g.lastPlayer : g.current;
+        String name = g.players.get(p).name;
+        int mine = g.giftAt.get(p);
+        String head;
+        GiftColors.GiftColor c = GiftColors.byId(poolGift);
+        if (poolGift > 0 && g.seatOfGift(poolGift) < 0) {
+            g.giftAt.set(p, poolGift); // ein evtl. vorhandenes Geschenk geht zurück in den Pool
+            if (mine == Game.NONE) {
+                head = name + " hat sich Geschenk " + c.id + " (" + c.name + ") aus dem Pool genommen.";
+                g.log(name + " nimmt " + Game.giftLabel(poolGift) + " aus dem Pool. Verteilung: " + g.distribution());
+            } else {
+                head = name + " hat das Geschenk gegen Geschenk " + c.id + " (" + c.name + ") aus dem Pool getauscht.";
+                g.log(name + " legt " + Game.giftLabel(mine) + " in den Pool und nimmt " + Game.giftLabel(poolGift)
+                        + ". Verteilung: " + g.distribution());
+            }
+            if (g.poolGifts().isEmpty()) {
+                head += " Damit sind alle Geschenke verteilt – ab jetzt heißt die 6: auspacken!";
+                g.log("Alle Geschenke sind verteilt – ab jetzt wird bei einer 6 ausgepackt.");
+            }
+        } else {
+            head = name + " behält das Geschenk.";
+            g.log(name + " behält " + (mine == Game.NONE ? "nichts" : Game.giftLabel(mine)) + ".");
+        }
+        finishTurn(g, head);
     }
 
     /**
@@ -248,21 +315,21 @@ public final class GameEngine {
         String name = g.players.get(p).name;
         int mine = g.giftAt.get(p);
         String head;
-        if (otherGift >= 0 && otherGift != mine) {
-            int q = g.seatOfGift(otherGift);
-            if (q >= 0) {
-                Collections.swap(g.giftAt, p, q);
+        int q = otherGift > 0 ? g.seatOfGift(otherGift) : -1;
+        if (q >= 0 && q != p) {
+            Collections.swap(g.giftAt, p, q);
+            GiftColors.GiftColor c = GiftColors.byId(otherGift);
+            if (mine == Game.NONE) {
+                g.log(name + " nimmt " + Game.giftLabel(otherGift) + " von " + g.players.get(q).name
+                        + " (hatte selbst keins). Verteilung: " + g.distribution());
+                head = name + " hat sich Geschenk " + c.id + " (" + c.name + ") genommen.";
+            } else {
                 g.log(name + " tauscht " + Game.giftLabel(mine) + " mit " + g.players.get(q).name + " gegen "
                         + Game.giftLabel(otherGift) + ". Verteilung: " + g.distribution());
-            } else {
-                g.giftAt.set(p, otherGift);
-                g.log(name + " tauscht " + Game.giftLabel(mine) + " gegen " + Game.giftLabel(otherGift)
-                        + " aus dem Pool. Verteilung: " + g.distribution());
+                head = name + " hat gegen Geschenk " + c.id + " (" + c.name + ") getauscht.";
             }
-            GiftColors.GiftColor c = GiftColors.byId(otherGift);
-            head = name + " hat gegen Geschenk " + c.id + " (" + c.name + ") getauscht.";
         } else {
-            head = name + " behält das Geschenk.";
+            head = mine == Game.NONE ? name + " tauscht nicht." : name + " behält das Geschenk.";
             g.log(name + " tauscht nicht.");
         }
         g.swapGift = -1;

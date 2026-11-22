@@ -15,6 +15,7 @@ public final class Game {
     public static final String PHASE_SETUP = "SETUP";       // noch nicht gestartet
     public static final String PHASE_TURN = "TURN";         // Spieler wählt Geschenk (Pool oder vor sich) zum Würfeln
     public static final String PHASE_SWAP = "SWAP";         // 1 gewürfelt: Tauschpartner wählen
+    public static final String PHASE_PICK = "PICK";         // 6 gewürfelt, Pool nicht leer: Geschenk aus dem Pool wählen
     public static final String PHASE_RESULT = "RESULT";     // Ergebnis wird angezeigt
     public static final String PHASE_FINISHED = "FINISHED"; // Spiel beendet
 

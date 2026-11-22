@@ -71,9 +71,21 @@ public final class GiftColors {
         return ALL[index];
     }
 
-    public static boolean isLight(int argb) {
+    /** Vereinfachte Helligkeit 0..1. */
+    public static float luminance(int argb) {
         double r = Color.red(argb) / 255.0, g = Color.green(argb) / 255.0, b = Color.blue(argb) / 255.0;
-        double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        return lum > 0.6;
+        return (float) (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    }
+
+    public static boolean isLight(int argb) {
+        return luminance(argb) > 0.6f;
+    }
+
+    public static int darken(int color, float f) {
+        int a = color >>> 24;
+        int rr = (int) (((color >> 16) & 0xFF) * f);
+        int gg = (int) (((color >> 8) & 0xFF) * f);
+        int bb = (int) ((color & 0xFF) * f);
+        return (a << 24) | (rr << 16) | (gg << 8) | bb;
     }
 }

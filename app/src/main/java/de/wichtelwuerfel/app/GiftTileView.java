@@ -2,6 +2,7 @@ package de.wichtelwuerfel.app;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -9,10 +10,14 @@ import android.util.AttributeSet;
 import android.view.View;
 
 /**
- * Quadratische Geschenk-Kachel: Farbfläche mit großer Nummer in der Mitte.
- * Optional mit "ausgepackt"-Markierung und Farbname.
+ * Geschenk-Kachel: Farbfläche mit großer Nummer in der Mitte.
+ * Passt sich an jede Größe an (quadratisch oder rechteckig).
+ * Sonderfall {@link #NO_GIFT}: Kachel "Kein Geschenk" zum Würfeln ohne Geschenk.
  */
 public class GiftTileView extends View {
+
+    /** Pseudo-ID der Kachel "Kein Geschenk vor mir". */
+    public static final int NO_GIFT = 0;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -21,6 +26,7 @@ public class GiftTileView extends View {
     private final Paint small = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final RectF pill = new RectF();
     private final Path path = new Path();
 
     private int colorId = 1;
@@ -36,6 +42,8 @@ public class GiftTileView extends View {
     public GiftTileView(Context c, AttributeSet a) {
         super(c, a);
         stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        stroke.setStrokeJoin(Paint.Join.ROUND);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Ui.display(c));
         small.setTextAlign(Paint.Align.CENTER);
@@ -46,8 +54,13 @@ public class GiftTileView extends View {
     public void set(int colorId, boolean unwrapped) {
         this.colorId = colorId;
         this.unwrapped = unwrapped;
-        setContentDescription("Geschenk Nummer " + colorId + (unwrapped ? ", ausgepackt" : ""));
+        setContentDescription(colorId == NO_GIFT ? "Kein Geschenk vor mir"
+                : "Geschenk Nummer " + colorId + (unwrapped ? ", ausgepackt" : ""));
         invalidate();
+    }
+
+    public int getColorId() {
+        return colorId;
     }
 
     public void setShowName(boolean show) {
@@ -69,67 +82,97 @@ public class GiftTileView extends View {
     @Override
     protected void onMeasure(int w, int h) {
         int width = MeasureSpec.getSize(w);
-        setMeasuredDimension(width, width);
+        if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) {
+            setMeasuredDimension(width, MeasureSpec.getSize(h));
+        } else {
+            setMeasuredDimension(width, width); // z. B. im GridView: quadratisch
+        }
+    }
+
+    private static void centerText(Canvas c, String s, float cx, float cy, Paint p) {
+        Paint.FontMetrics fm = p.getFontMetrics();
+        c.drawText(s, cx, cy - (fm.ascent + fm.descent) / 2f, p);
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        GiftColors.GiftColor gc = GiftColors.byId(colorId);
         float w = getWidth(), h = getHeight();
-        float pad = w * 0.07f;
-        float r = w * 0.2f;
+        float m = Math.min(w, h);
+        float pad = m * 0.06f;
+        float r = m * 0.18f;
         rect.set(pad, pad, w - pad, h - pad);
+        float cx = w / 2f;
+
+        if (colorId == NO_GIFT) {
+            drawNoGift(c, m, r, cx, h);
+            return;
+        }
+
+        GiftColors.GiftColor gc = GiftColors.byId(colorId);
+        float lum = GiftColors.luminance(gc.argb);
 
         fill.setColor(gc.argb);
-        fill.setShadowLayer(w * 0.05f, 0, w * 0.025f, 0x33000000);
+        fill.setShadowLayer(m * 0.05f, 0, m * 0.025f, 0x33000000);
         c.drawRoundRect(rect, r, r, fill);
         fill.clearShadowLayer();
 
         // weicher Glanz oben
-        fill.setColor(0x22FFFFFF);
+        c.save();
         path.reset();
-        path.moveTo(rect.left, rect.top + r);
-        path.quadTo(rect.left, rect.top, rect.left + r, rect.top);
-        path.lineTo(rect.right - r, rect.top);
-        path.quadTo(rect.right, rect.top, rect.right, rect.top + r);
-        path.lineTo(rect.right, rect.top + rect.height() * 0.34f);
-        path.quadTo(rect.centerX(), rect.top + rect.height() * 0.5f, rect.left, rect.top + rect.height() * 0.34f);
-        path.close();
-        c.drawPath(path, fill);
+        path.addRoundRect(rect, r, r, Path.Direction.CW);
+        c.clipPath(path);
+        fill.setColor(0x22FFFFFF);
+        c.drawCircle(rect.left + rect.width() * 0.25f, rect.top, Math.max(rect.width(), rect.height()) * 0.45f, fill);
+        c.restore();
 
-        if (GiftColors.isLight(gc.argb)) {
-            stroke.setStrokeWidth(Math.max(2f, w * 0.015f));
-            stroke.setColor(0x33000000);
+        if (lum > 0.8f) {
+            // sehr helle Farben: dezenter Rand im eigenen, abgedunkelten Farbton
+            stroke.setStrokeWidth(Math.max(2f, m * 0.018f));
+            stroke.setColor(GiftColors.darken(gc.argb, 0.82f));
+            stroke.setPathEffect(null);
             c.drawRoundRect(rect, r, r, stroke);
         }
 
         // Nummer in einem Kreis in der Mitte
-        float cx = w / 2f, cy = showName ? h * 0.45f : h / 2f;
-        float dr = w * 0.24f;
+        boolean nameFits = showName && h > m * 0.75f;
+        float cy = nameFits ? h / 2f - m * 0.06f : h / 2f;
+        float dr = m * 0.24f;
         disc.setColor(gc.textColor() == 0xFFFFFFFF ? 0x33FFFFFF : 0x55FFFFFF);
         c.drawCircle(cx, cy, dr, disc);
         text.setColor(gc.textColor());
-        text.setTextSize(w * 0.28f);
-        Paint.FontMetrics fm = text.getFontMetrics();
-        c.drawText(String.valueOf(gc.id), cx, cy - (fm.ascent + fm.descent) / 2f, text);
+        text.setTextSize(m * 0.28f);
+        centerText(c, String.valueOf(gc.id), cx, cy, text);
 
-        if (showName) {
+        if (nameFits) {
             small.setColor(gc.textColor());
-            small.setTextSize(w * 0.105f);
-            c.drawText(gc.name, cx, h - pad - w * 0.08f, small);
+            small.setTextSize(m * 0.105f);
+            c.drawText(gc.name, cx, rect.bottom - m * 0.07f, small);
+        }
+
+        if (pool) {
+            // "Pool"-Schild oben mittig, mit Abstand zum Rand
+            small.setTextSize(m * 0.085f);
+            float tw = small.measureText("Pool");
+            float bh = m * 0.13f, bw = tw + m * 0.12f;
+            float top = rect.top + m * 0.07f;
+            pill.set(cx - bw / 2f, top, cx + bw / 2f, top + bh);
+            badge.setColor(0xF2FFFFFF);
+            c.drawRoundRect(pill, bh / 2f, bh / 2f, badge);
+            small.setColor(0xFF4B30D9);
+            centerText(c, "Pool", pill.centerX(), pill.centerY(), small);
         }
 
         if (unwrapped) {
-            // Schleifen-Badge oben rechts: "offen"
-            float br = w * 0.13f;
-            float bx = rect.right - br * 0.55f, by = rect.top + br * 0.55f;
+            // Häkchen-Badge oben rechts (innerhalb der Kachel)
+            float br = m * 0.12f;
+            float bx = rect.right - br - m * 0.05f, by = rect.top + br + m * 0.05f;
             badge.setColor(0xFFFFFFFF);
-            badge.setShadowLayer(w * 0.03f, 0, w * 0.01f, 0x44000000);
+            badge.setShadowLayer(m * 0.03f, 0, m * 0.01f, 0x44000000);
             c.drawCircle(bx, by, br, badge);
             badge.clearShadowLayer();
             stroke.setColor(0xFF22BFAF);
-            stroke.setStrokeWidth(w * 0.035f);
-            stroke.setStrokeCap(Paint.Cap.ROUND);
+            stroke.setStrokeWidth(m * 0.035f);
+            stroke.setPathEffect(null);
             path.reset();
             path.moveTo(bx - br * 0.45f, by + br * 0.02f);
             path.lineTo(bx - br * 0.1f, by + br * 0.38f);
@@ -137,25 +180,36 @@ public class GiftTileView extends View {
             c.drawPath(path, stroke);
         }
 
-        if (pool) {
-            // kleines "Pool"-Schild oben links
-            small.setTextSize(w * 0.085f);
-            float tw = small.measureText("Pool");
-            float bh = w * 0.13f, bw = tw + w * 0.1f;
-            float bx = rect.left + w * 0.04f, by = rect.top + w * 0.04f;
-            RectF r2 = new RectF(bx, by, bx + bw, by + bh);
-            badge.setColor(0xF2FFFFFF);
-            c.drawRoundRect(r2, bh / 2f, bh / 2f, badge);
-            small.setColor(0xFF4B30D9);
-            Paint.FontMetrics fm2 = small.getFontMetrics();
-            c.drawText("Pool", r2.centerX(), r2.centerY() - (fm2.ascent + fm2.descent) / 2f, small);
-        }
+        if (selected) drawSelection(c, m, r, pad);
+    }
 
-        if (selected) {
-            stroke.setColor(0xFF6A4CFF);
-            stroke.setStrokeWidth(w * 0.045f);
-            rect.inset(-pad * 0.45f, -pad * 0.45f);
-            c.drawRoundRect(rect, r * 1.15f, r * 1.15f, stroke);
+    private void drawSelection(Canvas c, float m, float r, float pad) {
+        stroke.setColor(0xFF6A4CFF);
+        stroke.setStrokeWidth(m * 0.045f);
+        stroke.setPathEffect(null);
+        rect.inset(-pad * 0.45f, -pad * 0.45f);
+        c.drawRoundRect(rect, r * 1.15f, r * 1.15f, stroke);
+    }
+
+    /** Kachel "Kein Geschenk": gestrichelter Rahmen, Fragezeichen. */
+    private void drawNoGift(Canvas c, float m, float r, float cx, float h) {
+        fill.setColor(0xFFF3EEFF);
+        c.drawRoundRect(rect, r, r, fill);
+        stroke.setColor(0xFF6A4CFF);
+        stroke.setStrokeWidth(Math.max(3f, m * 0.025f));
+        stroke.setPathEffect(new DashPathEffect(new float[]{m * 0.06f, m * 0.045f}, 0));
+        c.drawRoundRect(rect, r, r, stroke);
+        stroke.setPathEffect(null);
+
+        boolean label = h > m * 0.75f || h >= getWidth();
+        float cy = label ? h / 2f - m * 0.07f : h / 2f;
+        text.setColor(0xFF6A4CFF);
+        text.setTextSize(m * 0.34f);
+        centerText(c, "?", cx, cy, text);
+        if (label) {
+            small.setColor(0xFF4B30D9);
+            small.setTextSize(m * 0.095f);
+            c.drawText("Kein Geschenk", cx, rect.bottom - m * 0.08f, small);
         }
     }
 }

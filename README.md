@@ -34,11 +34,11 @@ Alternativ lässt sich der Ordner auch in Android Studio öffnen.
 ## Spielregeln, wie die App sie umsetzt
 
 - **Sitzordnung:** Spieler werden in der Reihenfolge im **Uhrzeigersinn** angelegt. Der Nächste in der Liste ist der **linke Nachbar** und ist als Nächstes am Zug.
-- **Start:** Alle Geschenke liegen in der Mitte (**Pool**). Wer am Zug ist und noch kein Geschenk vor sich hat, nimmt sich eins aus dem Pool, tippt es an – und würfelt damit. Bis dahin ist sein Platz „Unbekannt“.
+- **Start / Verteilphase:** Alle Geschenke liegen in der Mitte (**Pool**), alle Plätze sind „Unbekannt“. Wer noch kein Geschenk vor sich hat, tippt zum Würfeln die Kachel **„Kein Geschenk“** (gibt es nur, solange der Pool nicht leer ist). Solange der Pool nicht leer ist, bedeutet die **6: „Du darfst dir ein Geschenk aus dem Pool aussuchen“** – wer schon eins hat, darf es gegen eins aus dem Pool tauschen oder behalten. Ausgepackt wird erst, wenn alle Geschenke verteilt sind (wird einmal angesagt).
 - **„Nach links eins weiter“** (2 und 4): jedes Geschenk wandert zum nächsten Spieler der Liste. **„Nach rechts“** (3 und 5): zum vorherigen. Leere Plätze wandern mit.
-- **1:** Die App fragt, gegen welches Geschenk getauscht wurde (vom Tisch oder aus dem Pool; „Nicht getauscht“ ist auch möglich). Angesagt wird nur noch, gegen welches Geschenk getauscht wurde und wer danach dran ist.
-- **6 ist ausgeschlossen**, wenn das eigene Geschenk vor dem Spieler liegt oder das Geschenk schon ausgepackt ist.
-- **Würfelglück:** Nach einer einstellbaren Spielzeit (Standard 20 min) steigt die Chance auf die 6 in einstellbaren Schritten (Standard alle 5 min um 3 Prozentpunkte, höchstens 50 %). Spieler, die noch nie ausgepackt haben, bekommen optional einen kleinen Bonus-Faktor (Standard +10 %). Gezählt wird nur die Zeit im Spielbildschirm.
+- **1:** Getauscht wird mit einem Geschenk auf dem Tisch (wer selbst keins hat, nimmt sich eins – der andere steht dann ohne da). „Nicht getauscht“ ist auch möglich. Angesagt wird nur, gegen welches Geschenk getauscht wurde und wer danach dran ist.
+- **Nach der Verteilphase ist die 6 ausgeschlossen**, wenn das eigene Geschenk vor dem Spieler liegt oder das Geschenk schon ausgepackt ist.
+- **Würfelglück (gilt für die Auspack-6):** Nach einer einstellbaren Spielzeit (Standard 20 min) steigt die Chance auf die 6 in einstellbaren Schritten (Standard alle 5 min um 3 Prozentpunkte, höchstens 50 %). Spieler, die noch nie ausgepackt haben, bekommen optional einen kleinen Bonus-Faktor (Standard +10 %). Gezählt wird nur die Zeit im Spielbildschirm.
 - **Letztes Geschenk ausgepackt, aber jemand hat noch sein eigenes:** Das wird genau einmal angesagt. Danach liefert der Würfel gezielt das Ergebnis, das am schnellsten dazu führt, dass jeder ein fremdes Geschenk hat.
 - **Ende:** wenn alle Geschenke ausgepackt sind **und** niemand sein eigenes Geschenk vor sich hat.
 - **Log:** Jedes Spiel führt ein Protokoll aller Vorgänge (Einstellungen → Log-Symbol, ohne Passwort). Es enthält nur, was am Tisch ohnehin sichtbar ist – nie, wem ein Geschenk gehört.
