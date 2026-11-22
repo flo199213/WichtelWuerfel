@@ -34,7 +34,7 @@ public class OptionsActivity extends Activity {
     private static final String[] VOICE_KEYS = {Store.VOICE_FEMALE, Store.VOICE_MALE, Store.VOICE_CUTE, Store.VOICE_MICKEY};
     private static final String[] VOICE_TITLES = {"Natürlich", "Natürlich", "Cute", "Micky Maus"};
     private static final String[] VOICE_SUBS = {"weiblich", "männlich", "hoch & süß", "quietschig"};
-    private static final String SAMPLE = "Melanie würfelt die 3. Alle Geschenke nach rechts eins weiter! Danach ist Kirill am Zug.";
+    private static final String SAMPLE = "Melanie würfelt die 5. Alle Geschenke nach rechts eins weiter! Danach ist Kirill am Zug.";
 
     @Override
     protected void onCreate(Bundle b) {

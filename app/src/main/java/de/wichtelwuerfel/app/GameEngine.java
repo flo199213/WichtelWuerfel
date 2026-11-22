@@ -47,24 +47,34 @@ public final class GameEngine {
     private GameEngine() {
     }
 
-    public static String actionText(int roll) {
-        return actionText(roll, false, false);
+    /** Linker Nachbar = nächster Spieler in der Liste (Uhrzeigersinn). */
+    public static int leftNeighbor(Game g, int seat) {
+        return (seat + 1) % g.players.size();
+    }
+
+    /** Rechter Nachbar = vorheriger Spieler in der Liste. */
+    public static int rightNeighbor(Game g, int seat) {
+        int n = g.players.size();
+        return (seat - 1 + n) % n;
     }
 
     /**
+     * Ansagetext für eine Augenzahl.
+     *
+     * @param seat        Spieler, der würfelt (für die Nachbar-Namen bei 2 und 3)
      * @param poolPhase   Pool ist noch nicht leer (6 = aussuchen statt auspacken)
      * @param hasGift     Spieler hat schon ein Geschenk vor sich
      */
-    public static String actionText(int roll, boolean poolPhase, boolean hasGift) {
+    public static String actionText(Game g, int seat, int roll, boolean poolPhase, boolean hasGift) {
         if (roll == 6 && poolPhase) {
             return hasGift ? "Du darfst dein Geschenk gegen eins aus dem Pool tauschen!"
                     : "Du darfst dir ein Geschenk aus dem Pool aussuchen!";
         }
         switch (roll) {
             case 1: return "Geschenk gegen ein beliebiges anderes tauschen!";
-            case 2:
+            case 2: return "Geschenk mit " + g.players.get(rightNeighbor(g, seat)).name + " tauschen!";
+            case 3: return "Geschenk mit " + g.players.get(leftNeighbor(g, seat)).name + " tauschen!";
             case 4: return "Alle Geschenke nach links eins weiter!";
-            case 3:
             case 5: return "Alle Geschenke nach rechts eins weiter!";
             case 6: return "Du darfst das Geschenk auspacken!";
             default: return "";
@@ -194,7 +204,7 @@ public final class GameEngine {
         g.lastPlayer = p;
         g.lastRoll = roll;
         g.turns++;
-        String head = name + " würfelt die " + roll + ". " + actionText(roll, pool, hasGift);
+        String head = name + " würfelt die " + roll + ". " + actionText(g, p, roll, pool, hasGift);
         String logHead = "Zug " + g.turns + ": " + name + " würfelt die " + roll
                 + (hasGift ? " mit " + Game.giftLabel(tappedGift) : " (ohne Geschenk)")
                 + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "");
@@ -214,11 +224,17 @@ public final class GameEngine {
                 g.log(logHead + " → darf tauschen.");
                 return roll;
             case 2:
+            case 3: {
+                int q = roll == 2 ? rightNeighbor(g, p) : leftNeighbor(g, p);
+                Collections.swap(g.giftAt, p, q);
+                g.log(logHead + " → tauscht mit " + (roll == 2 ? "dem rechten" : "dem linken") + " Nachbarn "
+                        + g.players.get(q).name + ". Verteilung: " + g.distribution());
+                break;
+            }
             case 4:
                 rotateLeft(g);
                 g.log(logHead + " → alle Geschenke nach links. Verteilung: " + g.distribution());
                 break;
-            case 3:
             case 5:
                 rotateRight(g);
                 g.log(logHead + " → alle Geschenke nach rechts. Verteilung: " + g.distribution());
@@ -359,7 +375,7 @@ public final class GameEngine {
 
     // -------------------------------------------------------- Endspiel-Steuerung
 
-    private static final int A_LEFT = 0, A_RIGHT = 1, A_SWAP = 2;
+    private static final int A_LEFT = 0, A_RIGHT = 1, A_SWAP = 2, A_SWAP_RN = 3, A_SWAP_LN = 4;
 
     /**
      * Sucht das Würfelergebnis, mit dem theoretisch am schnellsten jeder ein fremdes Geschenk hat
@@ -379,8 +395,10 @@ public final class GameEngine {
         } else if (allUnwrapped(g) && !isOver(g)) {
             // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
             int a = steeredAction(g);
-            if (a == A_LEFT) pr[2] = pr[4] = 0.5;
-            else if (a == A_RIGHT) pr[3] = pr[5] = 0.5;
+            if (a == A_LEFT) pr[4] = 1.0;
+            else if (a == A_RIGHT) pr[5] = 1.0;
+            else if (a == A_SWAP_RN) pr[2] = 1.0;
+            else if (a == A_SWAP_LN) pr[3] = 1.0;
             else pr[1] = 1.0;
         } else if (gift != Game.NONE && sixAllowed(g, seat, gift)) {
             fill(pr, sixProbability(g, seat, rules));
@@ -439,9 +457,13 @@ public final class GameEngine {
         }
         int cur = g.current;
         int maxDepth = n <= 8 ? 5 : n <= 14 ? 4 : 3;
+        int rn = (cur - 1 + n) % n, ln = (cur + 1) % n;
         for (int d = 1; d <= maxDepth; d++) {
+            // feste Ergebnisse zuerst (2–5), der freie Tausch (1) zuletzt
             if (solvable(rot(perm, 1), own, (cur + 1) % n, d - 1)) return A_LEFT;
             if (solvable(rot(perm, -1), own, (cur + 1) % n, d - 1)) return A_RIGHT;
+            if (solvable(swapped(perm, cur, rn), own, (cur + 1) % n, d - 1)) return A_SWAP_RN;
+            if (solvable(swapped(perm, cur, ln), own, (cur + 1) % n, d - 1)) return A_SWAP_LN;
             for (int q = 0; q < n; q++) {
                 if (q == cur) continue;
                 if (solvable(swapped(perm, cur, q), own, (cur + 1) % n, d - 1)) return A_SWAP;
@@ -456,9 +478,13 @@ public final class GameEngine {
     }
 
     private static int rollFor(int action) {
-        if (action == A_LEFT) return RANDOM.nextBoolean() ? 2 : 4;
-        if (action == A_RIGHT) return RANDOM.nextBoolean() ? 3 : 5;
-        return 1;
+        switch (action) {
+            case A_LEFT: return 4;
+            case A_RIGHT: return 5;
+            case A_SWAP_RN: return 2;
+            case A_SWAP_LN: return 3;
+            default: return 1;
+        }
     }
 
     private static boolean solvable(int[] perm, int[] own, int cur, int depth) {
