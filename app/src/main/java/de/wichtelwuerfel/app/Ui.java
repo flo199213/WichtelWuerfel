@@ -97,13 +97,24 @@ public final class Ui {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             // Schatten (elevation) nicht am Rand der Eltern-View eckig abschneiden.
-            // Scroll-Container müssen ihren Inhalt aber weiterhin beschneiden.
-            if (!(g instanceof ScrollView) && !(g instanceof AbsListView) && !(g instanceof Spinner)) {
+            // Ausnahme: Scroll-Container selbst und deren direkte Eltern. Android begrenzt eine
+            // Scroll-Liste nur dann auf ihren Bereich, wenn die Eltern-View clipChildren=true hat –
+            // sonst läuft der gescrollte Inhalt über die Grenzen hinaus.
+            if (!isScroller(g) && !hasScrollerChild(g)) {
                 g.setClipChildren(false);
                 g.setClipToPadding(false);
             }
             for (int i = 0; i < g.getChildCount(); i++) applyFonts(g.getChildAt(i));
         }
+    }
+
+    private static boolean isScroller(View v) {
+        return v instanceof ScrollView || v instanceof AbsListView || v instanceof Spinner;
+    }
+
+    private static boolean hasScrollerChild(ViewGroup g) {
+        for (int i = 0; i < g.getChildCount(); i++) if (isScroller(g.getChildAt(i))) return true;
+        return false;
     }
 
     /**
