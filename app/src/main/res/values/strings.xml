@@ -44,10 +44,11 @@
 
     <!-- Einstellungen -->
     <string name="games_title">Spiele</string>
-    <string name="games_hint">Namen direkt antippen zum Ändern. Laden · Bearbeiten (Admin) · Löschen</string>
+    <string name="games_hint">Namen direkt antippen zum Ändern. Log · Laden · Bearbeiten (Admin) · Löschen</string>
     <string name="new_game">Neues Spiel anlegen</string>
     <string name="current">aktuell</string>
     <string name="load">Laden</string>
+    <string name="show_log">Log anzeigen</string>
     <string name="edit_admin">Bearbeiten (Admin-Passwort)</string>
 
     <!-- Optionen -->
@@ -56,12 +57,18 @@
     <string name="opt_speech">Ergebnis vorlesen</string>
     <string name="opt_speed">Tempo</string>
     <string name="opt_test">Probe hören</string>
+    <string name="opt_voice">Stimme</string>
+    <string name="opt_voice_loading">Sprachausgabe wird geladen …</string>
+    <string name="opt_voice_female">Weibliche Gerätestimme (für „Natürlich weiblich“ und „Cute“)</string>
+    <string name="opt_voice_male">Männliche Gerätestimme (für „Natürlich männlich“ und „Micky Maus“)</string>
+    <string name="opt_six">Würfelglück für die 6</string>
+    <string name="opt_six_hint">Je länger gespielt wird, desto öfter fällt die 6. Gezählt wird nur die Zeit im Spielbildschirm. Grundchance: 1 zu 6 (ca. 17 %), höchstens 50 %.</string>
     <string name="opt_font">Schrift der Überschriften</string>
     <string name="opt_admin">Admin-Passwort</string>
 
     <!-- Admin -->
     <string name="admin_current">Am Zug:</string>
-    <string name="admin_hint">Änderungen werden automatisch getauscht, damit jeder Spieler immer genau ein Geschenk hat.</string>
+    <string name="admin_hint">Änderungen werden automatisch getauscht, damit jeder Spieler höchstens ein Geschenk hat. „Unbekannt (Pool)“ = liegt noch in der Mitte.</string>
     <string name="admin_lies">Liegt vor:</string>
     <string name="admin_unwrapped">Ausgepackt</string>
     <string name="admin_owner">Gehört:</string>

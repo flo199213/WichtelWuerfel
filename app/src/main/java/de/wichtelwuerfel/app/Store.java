@@ -125,6 +125,7 @@ public final class Store {
         g.createdAt = System.currentTimeMillis();
         g.updatedAt = g.createdAt;
         g.name = "Wichtelrunde " + (games.size() + 1);
+        g.log("Spiel „" + g.name + "“ angelegt.");
         games.add(g);
         setCurrentGameId(g.id);
         save();
@@ -189,6 +190,56 @@ public final class Store {
     public void setSpeechEnabled(boolean on) {
         prefs.edit().putBoolean("speechOn", on).apply();
     }
+
+    // ---- Würfel-Regeln: steigende 6-Wahrscheinlichkeit & Neulings-Bonus
+
+    public boolean boostOn() { return prefs.getBoolean("boostOn", true); }
+    public void setBoostOn(boolean v) { prefs.edit().putBoolean("boostOn", v).apply(); }
+
+    /** Minuten aktiver Spielzeit, bevor die 6-Chance zu steigen beginnt. */
+    public int boostStartMin() { return prefs.getInt("boostStart", 20); }
+    public void setBoostStartMin(int v) { prefs.edit().putInt("boostStart", v).apply(); }
+
+    /** Intervall in Minuten für jede weitere Steigerung. */
+    public int boostIntervalMin() { return prefs.getInt("boostInterval", 5); }
+    public void setBoostIntervalMin(int v) { prefs.edit().putInt("boostInterval", v).apply(); }
+
+    /** Steigerung je Intervall in Prozentpunkten. */
+    public int boostStepPct() { return prefs.getInt("boostStep", 3); }
+    public void setBoostStepPct(int v) { prefs.edit().putInt("boostStep", v).apply(); }
+
+    public boolean newbieOn() { return prefs.getBoolean("newbieOn", true); }
+    public void setNewbieOn(boolean v) { prefs.edit().putBoolean("newbieOn", v).apply(); }
+
+    /** Faktor für die 6-Chance von Spielern, die noch nie ausgepackt haben (z. B. 1.10 = +10 %). */
+    public float newbieFactor() { return prefs.getFloat("newbieFactor", 1.10f); }
+    public void setNewbieFactor(float v) { prefs.edit().putFloat("newbieFactor", v).apply(); }
+
+    public GameEngine.Rules rules(long elapsedMs) {
+        GameEngine.Rules r = new GameEngine.Rules();
+        r.boostOn = boostOn();
+        r.boostStartMs = boostStartMin() * 60_000L;
+        r.boostIntervalMs = Math.max(1, boostIntervalMin()) * 60_000L;
+        r.boostStepPct = boostStepPct();
+        r.newbieOn = newbieOn();
+        r.newbieFactor = newbieFactor();
+        r.elapsedMs = elapsedMs;
+        return r;
+    }
+
+    // ---- Stimme
+
+    public static final String VOICE_FEMALE = "female";
+    public static final String VOICE_MALE = "male";
+    public static final String VOICE_CUTE = "cute";
+    public static final String VOICE_MICKEY = "mickey";
+
+    public String voicePreset() { return prefs.getString("voicePreset", VOICE_FEMALE); }
+    public void setVoicePreset(String v) { prefs.edit().putString("voicePreset", v).apply(); }
+
+    /** Name der gewählten weiblichen bzw. männlichen Gerätestimme (leer = automatisch). */
+    public String voiceName(boolean female) { return prefs.getString(female ? "voiceF" : "voiceM", ""); }
+    public void setVoiceName(boolean female, String name) { prefs.edit().putString(female ? "voiceF" : "voiceM", name).apply(); }
 
     public String displayFont() {
         return prefs.getString("font", FONT_ARCHIVO);

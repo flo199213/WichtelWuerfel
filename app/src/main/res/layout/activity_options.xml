@@ -168,6 +168,101 @@
                     android:text="@string/opt_test" />
             </LinearLayout>
 
+            <!-- Stimme -->
+            <LinearLayout
+                style="@style/Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="display"
+                    android:text="@string/opt_voice"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:id="@+id/voiceCards"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:clipToPadding="false"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/voiceInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/opt_voice_loading"
+                    android:textColor="@color/ink_soft"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/voicePickers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/opt_voice_female"
+                        android:textColor="@color/ink_soft"
+                        android:textSize="13sp" />
+
+                    <Spinner
+                        android:id="@+id/voiceFemale"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/opt_voice_male"
+                        android:textColor="@color/ink_soft"
+                        android:textSize="13sp" />
+
+                    <Spinner
+                        android:id="@+id/voiceMale"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Würfel-Glück -->
+            <LinearLayout
+                android:id="@+id/sixBox"
+                style="@style/Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="display"
+                    android:text="@string/opt_six"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opt_six_hint"
+                    android:textColor="@color/ink_soft"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <!-- Schriftart (Vorschaukarten) -->
             <TextView
                 android:layout_width="wrap_content"

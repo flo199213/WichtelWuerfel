@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private View empty;
     private Button start;
     private boolean binding;
+    private String nameAtResume;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -107,6 +108,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         game = store.currentGame();
+        nameAtResume = game.name;
         bind();
     }
 
@@ -114,6 +116,11 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         title.clearFocus();
+        if (game != null && nameAtResume != null && !nameAtResume.equals(game.name)) {
+            game.log("Spiel umbenannt: „" + nameAtResume + "“ → „" + game.name + "“");
+            nameAtResume = game.name;
+            store.save();
+        }
     }
 
     private void bind() {
@@ -160,6 +167,8 @@ public class MainActivity extends Activity {
                 @Override
                 public void onClick(View v) {
                     Collections.swap(game.players, index, index - 1);
+                    game.log("Sitzreihenfolge geändert: " + p.name + " sitzt jetzt vor "
+                            + game.players.get(index).name + ".");
                     store.touchAndSave(game);
                     bind();
                 }
@@ -172,6 +181,7 @@ public class MainActivity extends Activity {
                                 @Override
                                 public void run() {
                                     game.players.remove(p);
+                                    game.log("Spieler entfernt: " + p.name);
                                     store.touchAndSave(game);
                                     bind();
                                 }
@@ -184,6 +194,7 @@ public class MainActivity extends Activity {
                     Dialogs.input(MainActivity.this, "Name ändern", "Name", p.name, new Dialogs.TextResult() {
                         @Override
                         public void onText(String text) {
+                            if (!text.equals(p.name)) game.log("Spieler umbenannt: " + p.name + " → " + text);
                             p.name = text;
                             store.touchAndSave(game);
                             bind();
@@ -217,7 +228,8 @@ public class MainActivity extends Activity {
                 return;
             }
             Dialogs.confirm(this, "Spiel starten?",
-                    "Alle legen ihr eigenes Geschenk vor sich. Nach dem Start können keine Spieler mehr hinzugefügt werden.",
+                    "Alle Geschenke kommen in die Mitte (Pool). Wer dran ist, nimmt sich eins und würfelt. "
+                            + "Nach dem Start können keine Spieler mehr hinzugefügt werden.",
                     "Los geht's", new Runnable() {
                         @Override
                         public void run() {

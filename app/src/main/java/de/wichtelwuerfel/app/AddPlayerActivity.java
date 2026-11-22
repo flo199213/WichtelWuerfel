@@ -106,6 +106,7 @@ public class AddPlayerActivity extends Activity {
             return;
         }
         game.players.add(new Player(UUID.randomUUID().toString(), n, chosen, seed));
+        game.log("Spieler hinzugefügt: " + n + " (Platz " + game.players.size() + ")");
         store.touchAndSave(game);
         Dialogs.toast(this, n + " ist dabei! Farbe bleibt geheim.");
         finish();

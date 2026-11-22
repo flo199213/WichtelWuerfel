@@ -61,13 +61,18 @@ public class DiceView extends View {
                 setScaleX(sc);
                 setScaleY(sc);
                 int step = (int) (t * 12);
-                if (step != lastStep && t < 0.92f) {
+                if (step != lastStep) {
                     lastStep = step;
-                    int f;
-                    do {
-                        f = 1 + rnd.nextInt(6);
-                    } while (f == face);
-                    setFace(f);
+                    if (step >= 9) {
+                        // letzte Phase: das Ergebnis steht fest und wechselt nicht mehr
+                        setFace(result);
+                    } else {
+                        int f;
+                        do {
+                            f = 1 + rnd.nextInt(6);
+                        } while (f == face || f == result && step >= 7);
+                        setFace(f);
+                    }
                 }
             }
         });
@@ -77,7 +82,7 @@ public class DiceView extends View {
                 setRotation(0);
                 setScaleX(1);
                 setScaleY(1);
-                setFace(result);
+                if (face != result) setFace(result);
                 if (onDone != null) onDone.run();
             }
         });

@@ -57,5 +57,9 @@
         <activity
             android:name=".AdminEditActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".LogActivity"
+            android:exported="false" />
     </application>
 </manifest>

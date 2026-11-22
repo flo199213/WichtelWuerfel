@@ -19,6 +19,8 @@ public class SettingsActivity extends Activity {
 
     private Store store;
     private LinearLayout list;
+    /** Namen beim Öffnen – Umbenennungen werden beim Verlassen ins Log geschrieben. */
+    private final java.util.Map<Game, String> namesBefore = new java.util.HashMap<>();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -56,7 +58,28 @@ public class SettingsActivity extends Activity {
         render();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        logRenames();
+    }
+
+    private void logRenames() {
+        boolean changed = false;
+        for (java.util.Map.Entry<Game, String> e : namesBefore.entrySet()) {
+            Game g = e.getKey();
+            if (!g.name.equals(e.getValue())) {
+                g.log("Spiel umbenannt: „" + e.getValue() + "“ → „" + g.name + "“");
+                e.setValue(g.name);
+                changed = true;
+            }
+        }
+        if (changed) store.save();
+    }
+
     private void render() {
+        logRenames();
+        namesBefore.clear();
         list.removeAllViews();
         LayoutInflater inf = LayoutInflater.from(this);
         String currentId = store.currentGameId();
@@ -66,6 +89,7 @@ public class SettingsActivity extends Activity {
             Ui.applyFonts(row);
             final EditText name = (EditText) row.findViewById(R.id.name);
             name.setText(g.name);
+            namesBefore.put(g, g.name);
             name.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int a, int c, int d) {
@@ -89,10 +113,20 @@ public class SettingsActivity extends Activity {
                     g.players.size() + " Spieler · " + state + "\n" + df.format(new Date(g.createdAt)));
             row.findViewById(R.id.currentChip).setVisibility(g.id.equals(currentId) ? View.VISIBLE : View.GONE);
 
+            row.findViewById(R.id.btnLog).setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent i = new Intent(SettingsActivity.this, LogActivity.class);
+                    i.putExtra(LogActivity.EXTRA_GAME, g.id);
+                    startActivity(i);
+                }
+            });
             row.findViewById(R.id.btnLoad).setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     store.setCurrentGameId(g.id);
+                    g.log("Spiel geladen.");
+                    store.save();
                     Dialogs.toast(SettingsActivity.this, "„" + g.name + "“ geladen.");
                     finish();
                 }

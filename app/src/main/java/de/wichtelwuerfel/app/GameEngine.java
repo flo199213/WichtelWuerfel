@@ -1,7 +1,9 @@
 package de.wichtelwuerfel.app;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -11,10 +13,32 @@ import java.util.Random;
  * Der nächste Spieler in der Liste ist damit jeweils der linke Nachbar.
  * "Nach links weitergeben" = jedes Geschenk wandert zum nächsten Spieler in der Liste,
  * "nach rechts weitergeben" = zum vorherigen Spieler.
+ *
+ * Start: Alle Geschenke liegen in der Mitte (Pool). Wer am Zug ist und noch kein Geschenk
+ * vor sich hat, nimmt sich eins aus dem Pool und würfelt damit. Bis dahin ist der Platz "unbekannt".
  */
 public final class GameEngine {
 
     private static final Random RANDOM = new SecureRandom();
+
+    /** Einstellbare Würfel-Regeln (aus den Optionen). */
+    public static final class Rules {
+        /** Steigende 6-Wahrscheinlichkeit aktiv? */
+        public boolean boostOn = true;
+        /** Ab dieser aktiven Spielzeit steigt die Chance (ms). */
+        public long boostStartMs = 20 * 60_000L;
+        /** Intervall für jede weitere Steigerung (ms). */
+        public long boostIntervalMs = 5 * 60_000L;
+        /** Steigerung je Intervall in Prozentpunkten. */
+        public float boostStepPct = 3f;
+        /** Obergrenze der 6-Wahrscheinlichkeit in Prozent. */
+        public float boostMaxPct = 50f;
+        /** Bonus für Spieler, die noch nie ausgepackt haben. */
+        public boolean newbieOn = true;
+        public float newbieFactor = 1.10f;
+        /** Aktive Spielzeit bis jetzt (ms). */
+        public long elapsedMs = 0;
+    }
 
     private GameEngine() {
     }
@@ -31,24 +55,64 @@ public final class GameEngine {
         }
     }
 
-    /** Startet das Spiel: Jeder hat zu Beginn sein eigenes Geschenk vor sich liegen. */
+    // ------------------------------------------------------------- Start/Reset
+
+    /** Startet das Spiel: Alle Geschenke liegen im Pool, niemand hat schon eins vor sich. */
     public static void start(Game g) {
+        clearState(g);
+        g.phase = Game.PHASE_TURN;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < g.players.size(); i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(i + 1).append(". ").append(g.players.get(i).name);
+        }
+        g.log("Spiel gestartet mit " + g.players.size() + " Spielern (Sitzreihenfolge im Uhrzeigersinn): " + sb
+                + ". Alle Geschenke liegen im Pool.");
+    }
+
+    /** Setzt das Spiel auf "nicht gestartet" zurück (Spieler bleiben erhalten). */
+    public static void reset(Game g) {
+        clearState(g);
+        g.phase = Game.PHASE_SETUP;
+        g.log("Spiel zurückgesetzt (Admin).");
+    }
+
+    private static void clearState(Game g) {
         g.giftAt.clear();
-        for (Player p : g.players) g.giftAt.add(p.colorId);
+        for (int i = 0; i < g.players.size(); i++) g.giftAt.add(Game.NONE);
         g.unwrapped.clear();
+        g.unwrappedBy.clear();
         g.current = 0;
         g.lastPlayer = -1;
         g.lastRoll = 0;
         g.lastText = "";
         g.swapGift = -1;
         g.turns = 0;
-        g.phase = Game.PHASE_TURN;
+        g.playMillis = 0;
     }
 
-    /** Setzt das Spiel auf "nicht gestartet" zurück (Spieler bleiben erhalten). */
-    public static void reset(Game g) {
-        start(g);
-        g.phase = Game.PHASE_SETUP;
+    // --------------------------------------------------------------- Abfragen
+
+    /** Hat der Spieler am Zug noch kein Geschenk vor sich (muss aus dem Pool nehmen)? */
+    public static boolean mustPick(Game g) {
+        return g.giftAt.get(g.current) == Game.NONE;
+    }
+
+    /** Geschenke, die der Spieler am Zug antippen kann. */
+    public static List<Integer> turnChoices(Game g) {
+        return mustPick(g) ? g.poolGifts() : g.tableGifts();
+    }
+
+    /** Mögliche Tauschpartner nach einer 1. */
+    public static List<Integer> swapTargets(Game g) {
+        List<Integer> ids = new ArrayList<>(g.tableGifts());
+        // Ein ausgepacktes Geschenk kann nicht zurück in den Pool getauscht werden.
+        if (!g.unwrapped.contains(g.swapGift)) {
+            ids.addAll(g.poolGifts());
+            Collections.sort(ids);
+        }
+        ids.remove(Integer.valueOf(g.swapGift));
+        return ids;
     }
 
     /** Darf mit diesem Geschenk eine 6 gewürfelt werden? */
@@ -58,46 +122,120 @@ public final class GameEngine {
         return !own && !alreadyOpen;
     }
 
+    public static boolean allUnwrapped(Game g) {
+        return !g.players.isEmpty() && g.unwrapped.size() >= g.players.size();
+    }
+
+    /** Spielende: alle Geschenke ausgepackt und niemand hat sein eigenes Geschenk vor sich. */
+    public static boolean isOver(Game g) {
+        if (!allUnwrapped(g)) return false;
+        for (int i = 0; i < g.players.size(); i++) {
+            int gi = g.giftAt.get(i);
+            if (gi == Game.NONE || gi == g.players.get(i).colorId) return false;
+        }
+        return true;
+    }
+
+    /** Wahrscheinlichkeit für eine 6 (0..1), falls sie für diesen Spieler erlaubt ist. */
+    public static double sixProbability(Game g, int seat, Rules r) {
+        double p = 1.0 / 6.0;
+        if (r.boostOn && r.boostIntervalMs > 0 && r.elapsedMs >= r.boostStartMs) {
+            long steps = 1 + (r.elapsedMs - r.boostStartMs) / r.boostIntervalMs;
+            p += steps * r.boostStepPct / 100.0;
+            p = Math.min(p, Math.max(1.0 / 6.0, r.boostMaxPct / 100.0));
+        }
+        if (r.newbieOn && !g.unwrappedBy.contains(g.players.get(seat).id)) {
+            p *= Math.max(1.0, r.newbieFactor);
+        }
+        return Math.min(p, 0.9);
+    }
+
+    // ---------------------------------------------------------------- Würfeln
+
     /**
-     * Der Spieler am Zug hat die Farbe des Geschenks vor sich angetippt: würfeln und anwenden.
-     * Weicht die angetippte Farbe vom gespeicherten Zustand ab, wird der Zustand an die
-     * Realität am Tisch angepasst (Tausch der beiden Geschenke).
+     * Der Spieler am Zug hat ein Geschenk angetippt (aus dem Pool genommen bzw. das vor ihm liegende):
+     * würfeln und das Ergebnis anwenden.
      *
      * @return gewürfelte Zahl
      */
-    public static int roll(Game g, int tappedGift) {
+    public static int roll(Game g, int tappedGift, Rules rules) {
         int p = g.current;
-        syncGiftInFront(g, p, tappedGift);
-
-        int roll = sixAllowed(g, p, tappedGift) ? 1 + RANDOM.nextInt(6) : 1 + RANDOM.nextInt(5);
         String name = g.players.get(p).name;
+        takeOrSync(g, p, tappedGift);
+
+        boolean steered = false;
+        int roll;
+        if (allUnwrapped(g) && !isOver(g)) {
+            // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
+            roll = steeredRoll(g);
+            steered = true;
+        } else if (sixAllowed(g, p, tappedGift)) {
+            double p6 = sixProbability(g, p, rules);
+            roll = RANDOM.nextDouble() < p6 ? 6 : 1 + RANDOM.nextInt(5);
+        } else {
+            roll = 1 + RANDOM.nextInt(5);
+        }
+
         g.lastPlayer = p;
         g.lastRoll = roll;
         g.turns++;
         String head = name + " würfelt die " + roll + ". " + actionText(roll);
+        String logHead = "Zug " + g.turns + ": " + name + " würfelt die " + roll + " mit " + Game.giftLabel(tappedGift)
+                + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "");
 
         switch (roll) {
             case 1:
                 g.swapGift = tappedGift;
                 g.phase = Game.PHASE_SWAP;
                 g.lastText = head;
+                g.log(logHead + " → darf tauschen.");
                 return roll;
             case 2:
             case 4:
                 rotateLeft(g);
+                g.log(logHead + " → alle Geschenke nach links. Verteilung: " + g.distribution());
                 break;
             case 3:
             case 5:
                 rotateRight(g);
+                g.log(logHead + " → alle Geschenke nach rechts. Verteilung: " + g.distribution());
                 break;
             case 6:
                 g.unwrapped.add(tappedGift);
+                g.unwrappedBy.add(g.players.get(p).id);
+                g.log(logHead + " → packt " + Game.giftLabel(tappedGift) + " aus ("
+                        + g.unwrapped.size() + " von " + g.players.size() + " ausgepackt).");
+                if (allUnwrapped(g) && !isOver(g)) {
+                    head += " Das war das letzte eingepackte Geschenk! Aber noch hat nicht jeder ein fremdes Geschenk "
+                            + "vor sich – es geht weiter, bis das so ist.";
+                    g.log("Alle Geschenke sind ausgepackt – es wird weitergespielt, bis jeder ein fremdes Geschenk hat.");
+                }
                 break;
             default:
                 break;
         }
         finishTurn(g, head);
         return roll;
+    }
+
+    /** Geschenk aus dem Pool nehmen bzw. den gespeicherten Stand an den Tisch angleichen. */
+    private static void takeOrSync(Game g, int seat, int gift) {
+        String name = g.players.get(seat).name;
+        int before = g.giftAt.get(seat);
+        if (before == gift) return;
+        int q = g.seatOfGift(gift);
+        if (before == Game.NONE && q < 0) {
+            g.giftAt.set(seat, gift);
+            g.log(name + " nimmt " + Game.giftLabel(gift) + " aus dem Pool.");
+            return;
+        }
+        if (q >= 0) {
+            Collections.swap(g.giftAt, seat, q);
+        } else {
+            g.giftAt.set(seat, gift); // altes Geschenk zurück in den Pool
+        }
+        g.log("Korrektur: Vor " + name + " liegt " + Game.giftLabel(gift) + " (laut App vorher "
+                + (before == Game.NONE ? "keins" : Game.giftLabel(before)) + "). Verteilung: " + g.distribution());
     }
 
     /**
@@ -108,15 +246,24 @@ public final class GameEngine {
     public static void swap(Game g, int otherGift) {
         int p = g.lastPlayer >= 0 ? g.lastPlayer : g.current;
         String name = g.players.get(p).name;
+        int mine = g.giftAt.get(p);
         String head;
-        if (otherGift >= 0 && otherGift != g.giftAt.get(p)) {
+        if (otherGift >= 0 && otherGift != mine) {
             int q = g.seatOfGift(otherGift);
             if (q >= 0) {
                 Collections.swap(g.giftAt, p, q);
+                g.log(name + " tauscht " + Game.giftLabel(mine) + " mit " + g.players.get(q).name + " gegen "
+                        + Game.giftLabel(otherGift) + ". Verteilung: " + g.distribution());
+            } else {
+                g.giftAt.set(p, otherGift);
+                g.log(name + " tauscht " + Game.giftLabel(mine) + " gegen " + Game.giftLabel(otherGift)
+                        + " aus dem Pool. Verteilung: " + g.distribution());
             }
-            head = name + " würfelt die 1 und hat getauscht.";
+            GiftColors.GiftColor c = GiftColors.byId(otherGift);
+            head = name + " hat gegen Geschenk " + c.id + " (" + c.name + ") getauscht.";
         } else {
-            head = name + " würfelt die 1 und behält das Geschenk.";
+            head = name + " behält das Geschenk.";
+            g.log(name + " tauscht nicht.");
         }
         g.swapGift = -1;
         finishTurn(g, head);
@@ -127,32 +274,22 @@ public final class GameEngine {
         int next = (g.lastPlayer + 1) % n;
         if (isOver(g)) {
             g.phase = Game.PHASE_FINISHED;
-            g.lastText = head + " Das war das letzte Geschenk – das Spiel ist beendet! Viel Freude mit euren Geschenken!";
+            g.lastText = head + " Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk – das Spiel ist beendet! "
+                    + "Viel Freude mit euren Geschenken!";
+            g.log("Spiel beendet nach " + g.turns + " Zügen. Verteilung: " + g.distribution());
         } else {
             g.current = next;
             g.phase = Game.PHASE_RESULT;
-            String extra = "";
-            if (g.unwrapped.size() == n) {
-                extra = " Alle Geschenke sind ausgepackt, aber noch hat nicht jeder ein fremdes Geschenk – es geht weiter!";
-            }
-            g.lastText = head + extra + " Danach ist " + g.players.get(next).name + " am Zug…";
+            g.lastText = head + " Danach ist " + g.players.get(next).name + " am Zug…";
         }
     }
 
-    /** Ergebnis wurde angezeigt -> nächster Spieler wählt sein Geschenk. */
+    /** Ergebnis wurde angezeigt -> nächster Spieler ist dran. */
     public static void continueAfterResult(Game g) {
         if (Game.PHASE_RESULT.equals(g.phase)) g.phase = Game.PHASE_TURN;
     }
 
-    /** Spielende: alle Geschenke ausgepackt und niemand hat sein eigenes Geschenk vor sich. */
-    public static boolean isOver(Game g) {
-        if (g.players.isEmpty()) return false;
-        if (g.unwrapped.size() < g.players.size()) return false;
-        for (int i = 0; i < g.players.size(); i++) {
-            if (g.giftAt.get(i) == g.players.get(i).colorId) return false;
-        }
-        return true;
-    }
+    // ------------------------------------------------------------ Bewegungen
 
     /** Jedes Geschenk wandert zum linken Nachbarn (nächster Spieler in der Liste). */
     static void rotateLeft(Game g) {
@@ -164,9 +301,77 @@ public final class GameEngine {
         if (g.giftAt.size() > 1) Collections.rotate(g.giftAt, -1);
     }
 
-    private static void syncGiftInFront(Game g, int seat, int gift) {
-        if (g.giftAt.get(seat) == gift) return;
-        int q = g.seatOfGift(gift);
-        if (q >= 0) Collections.swap(g.giftAt, seat, q);
+    // -------------------------------------------------------- Endspiel-Steuerung
+
+    private static final int A_LEFT = 0, A_RIGHT = 1, A_SWAP = 2;
+
+    /**
+     * Sucht das Würfelergebnis, mit dem theoretisch am schnellsten jeder ein fremdes Geschenk hat
+     * (Tiefensuche über die nächsten Züge; bei einer 1 wird ein optimaler Tausch angenommen).
+     */
+    static int steeredRoll(Game g) {
+        int n = g.players.size();
+        int[] perm = new int[n];
+        int[] own = new int[n];
+        for (int i = 0; i < n; i++) {
+            perm[i] = g.giftAt.get(i);
+            own[i] = g.players.get(i).colorId;
+        }
+        int cur = g.current;
+        int maxDepth = n <= 8 ? 5 : n <= 14 ? 4 : 3;
+        for (int d = 1; d <= maxDepth; d++) {
+            if (solvable(rot(perm, 1), own, (cur + 1) % n, d - 1)) return rollFor(A_LEFT);
+            if (solvable(rot(perm, -1), own, (cur + 1) % n, d - 1)) return rollFor(A_RIGHT);
+            for (int q = 0; q < n; q++) {
+                if (q == cur) continue;
+                if (solvable(swapped(perm, cur, q), own, (cur + 1) % n, d - 1)) return rollFor(A_SWAP);
+            }
+        }
+        // Rückfall: Aktion, die die meisten Spieler mit eigenem Geschenk "erlöst"
+        int fl = fixedPoints(rot(perm, 1), own), fr = fixedPoints(rot(perm, -1), own);
+        int fs = Integer.MAX_VALUE;
+        for (int q = 0; q < n; q++) if (q != cur) fs = Math.min(fs, fixedPoints(swapped(perm, cur, q), own));
+        if (fs < fl && fs < fr) return rollFor(A_SWAP);
+        return fl <= fr ? rollFor(A_LEFT) : rollFor(A_RIGHT);
+    }
+
+    private static int rollFor(int action) {
+        if (action == A_LEFT) return RANDOM.nextBoolean() ? 2 : 4;
+        if (action == A_RIGHT) return RANDOM.nextBoolean() ? 3 : 5;
+        return 1;
+    }
+
+    private static boolean solvable(int[] perm, int[] own, int cur, int depth) {
+        if (fixedPoints(perm, own) == 0) return true;
+        if (depth == 0) return false;
+        int n = perm.length, next = (cur + 1) % n;
+        if (solvable(rot(perm, 1), own, next, depth - 1)) return true;
+        if (solvable(rot(perm, -1), own, next, depth - 1)) return true;
+        if (solvable(perm, own, next, depth - 1)) return true; // 1 gewürfelt, nicht getauscht
+        for (int q = 0; q < n; q++) {
+            if (q != cur && solvable(swapped(perm, cur, q), own, next, depth - 1)) return true;
+        }
+        return false;
+    }
+
+    private static int fixedPoints(int[] perm, int[] own) {
+        int c = 0;
+        for (int i = 0; i < perm.length; i++) if (perm[i] == own[i]) c++;
+        return c;
+    }
+
+    private static int[] rot(int[] perm, int dir) {
+        int n = perm.length;
+        int[] r = new int[n];
+        for (int i = 0; i < n; i++) r[((i + dir) % n + n) % n] = perm[i];
+        return r;
+    }
+
+    private static int[] swapped(int[] perm, int a, int b) {
+        int[] r = perm.clone();
+        int t = r[a];
+        r[a] = r[b];
+        r[b] = t;
+        return r;
     }
 }

@@ -12,7 +12,6 @@ import android.widget.GridView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,7 +30,7 @@ public class GameActivity extends Activity {
     private View panelTurn, panelSwap, panelResult, panelEnd;
     private GridView gridTurn, gridSwap;
     private TileAdapter turnAdapter, swapAdapter;
-    private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint;
+    private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint, turnTitle, turnHint;
     private AvatarView avatar;
     private DiceView dice, swapDice;
     private ProgressBar countdown;
@@ -42,6 +41,8 @@ public class GameActivity extends Activity {
     /** Ergebnisanzeige: Zeit abgelaufen bzw. Vorlesen beendet. */
     private boolean timeUp, speechDone, resultActive;
     private long resultStart, resultDuration;
+    /** Zeitpunkt, ab dem die aktive Spielzeit gezählt wird (0 = gerade nicht aktiv). */
+    private long activeSince;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -82,6 +83,8 @@ public class GameActivity extends Activity {
         swapText = (TextView) findViewById(R.id.swapText);
         endText = (TextView) findViewById(R.id.endText);
         skipHint = (TextView) findViewById(R.id.skipHint);
+        turnTitle = (TextView) findViewById(R.id.turnTitle);
+        turnHint = (TextView) findViewById(R.id.turnHint);
         avatar = (AvatarView) findViewById(R.id.avatar);
         dice = (DiceView) findViewById(R.id.dice);
         swapDice = (DiceView) findViewById(R.id.swapDice);
@@ -160,6 +163,7 @@ public class GameActivity extends Activity {
             return;
         }
         busy = false;
+        activeSince = SystemClock.elapsedRealtime();
         updateSpeakButton();
         render(true);
     }
@@ -169,6 +173,18 @@ public class GameActivity extends Activity {
         super.onPause();
         stopResult();
         speaker.stop();
+        if (game != null && activeSince > 0) {
+            game.playMillis += SystemClock.elapsedRealtime() - activeSince;
+            activeSince = 0;
+            store.touchAndSave(game);
+        }
+    }
+
+    /** Aktive Spielzeit inkl. der laufenden Sitzung. */
+    private long elapsedPlay() {
+        long t = game.playMillis;
+        if (activeSince > 0) t += SystemClock.elapsedRealtime() - activeSince;
+        return t;
     }
 
     @Override
@@ -198,7 +214,9 @@ public class GameActivity extends Activity {
         whoName.setText(p.name);
         avatar.setSeed(p.avatarSeed);
         int n = game.players.size();
+        int pool = game.poolGifts().size();
         turnInfo.setText("Zug " + Math.max(1, game.turns + (Game.PHASE_TURN.equals(game.phase) ? 1 : 0))
+                + (pool > 0 ? "  ·  " + pool + " im Pool" : "")
                 + "  ·  " + game.unwrapped.size() + " von " + n + " ausgepackt");
     }
 
@@ -213,9 +231,14 @@ public class GameActivity extends Activity {
         String ph = game.phase;
         if (Game.PHASE_TURN.equals(ph)) {
             setHeader(game.current, "Am Zug");
-            List<Integer> ids = game.giftIdsSorted();
+            boolean pick = GameEngine.mustPick(game);
+            turnTitle.setText(pick ? "Nimm dir ein Geschenk aus dem Pool!" : "Welches Geschenk liegt vor dir?");
+            turnHint.setText(pick ? "Tippe an, welches Geschenk du genommen hast – dann wird gewürfelt."
+                    : "Tippe auf die Farbe – dann wird gewürfelt.");
+            List<Integer> ids = GameEngine.turnChoices(game);
             gridTurn.setNumColumns(columnsFor(ids.size()));
             turnAdapter.setItems(ids, game.unwrapped);
+            turnAdapter.setPool(pick ? ids : null);
             show(panelTurn);
         } else if (Game.PHASE_SWAP.equals(ph)) {
             showSwap(resumed);
@@ -231,10 +254,10 @@ public class GameActivity extends Activity {
     private void showSwap(boolean speak) {
         setHeader(game.lastPlayer, "Tauscht");
         swapText.setText(game.lastText);
-        List<Integer> ids = new ArrayList<>(game.giftIdsSorted());
-        ids.remove(Integer.valueOf(game.swapGift));
+        List<Integer> ids = GameEngine.swapTargets(game);
         gridSwap.setNumColumns(columnsFor(ids.size()));
         swapAdapter.setItems(ids, game.unwrapped);
+        swapAdapter.setPool(game.poolGifts());
         show(panelSwap);
         if (speak) speak(game.lastText, null);
     }
@@ -253,7 +276,7 @@ public class GameActivity extends Activity {
     private void onGiftTapped(int colorId) {
         if (busy || !Game.PHASE_TURN.equals(game.phase)) return;
         busy = true;
-        final int roll = GameEngine.roll(game, colorId);
+        final int roll = GameEngine.roll(game, colorId, store.rules(elapsedPlay()));
         store.touchAndSave(game); // Ergebnis sofort sichern
 
         setHeader(game.lastPlayer, "Würfelt …");

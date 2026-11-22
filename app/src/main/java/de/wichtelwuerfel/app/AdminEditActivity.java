@@ -29,7 +29,7 @@ public class AdminEditActivity extends Activity {
     private Store store;
     private Game game;
     private final List<Integer> gifts = new ArrayList<>();
-    private int[] seat;      // seat[k]  = Spielerindex, vor dem Geschenk k liegt
+    private int[] seat;      // seat[k]  = Spielerindex, vor dem Geschenk k liegt (n = Unbekannt/Pool)
     private int[] owner;     // owner[k] = Spielerindex, dem Geschenk k gehört
     private boolean[] open;  // open[k]  = ausgepackt
     private final List<Spinner> seatSpinners = new ArrayList<>();
@@ -69,7 +69,7 @@ public class AdminEditActivity extends Activity {
 
         if (!game.isStarted()) {
             ((TextView) findViewById(R.id.note)).setText(
-                    "Das Spiel ist noch nicht gestartet – zu Beginn hat jeder sein eigenes Geschenk vor sich. "
+                    "Das Spiel ist noch nicht gestartet – zu Beginn liegen alle Geschenke im Pool. "
                             + "Hier kann nur die Zuordnung der Geschenke korrigiert werden.");
         }
 
@@ -82,10 +82,12 @@ public class AdminEditActivity extends Activity {
             int g = gifts.get(k);
             owner[k] = game.ownerOfGift(g);
             int s = game.isStarted() ? game.seatOfGift(g) : -1;
-            seat[k] = s >= 0 ? s : owner[k];
+            seat[k] = s >= 0 ? s : n; // n = "Unbekannt (Pool)"
             open[k] = game.isStarted() && game.unwrapped.contains(g);
         }
-        buildRows(names);
+        List<String> seatNames = new ArrayList<>(names);
+        seatNames.add("Unbekannt (Pool)");
+        buildRows(names, seatNames);
 
         findViewById(R.id.btnSave).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -118,7 +120,7 @@ public class AdminEditActivity extends Activity {
         return a;
     }
 
-    private void buildRows(List<String> names) {
+    private void buildRows(List<String> names, List<String> seatNames) {
         LinearLayout list = (LinearLayout) findViewById(R.id.giftList);
         LayoutInflater inf = LayoutInflater.from(this);
         boolean started = game.isStarted();
@@ -130,14 +132,18 @@ public class AdminEditActivity extends Activity {
             final GiftTileView tile = (GiftTileView) row.findViewById(R.id.tile);
 
             Spinner seatSp = (Spinner) row.findViewById(R.id.seatSpinner);
-            seatSp.setAdapter(adapter(names));
+            seatSp.setAdapter(adapter(seatNames));
             seatSp.setSelection(seat[k], false);
             seatSp.setEnabled(started);
             seatSp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                     if (updating || position == seat[idx]) return;
-                    reassign(seat, seatSpinners, idx, position);
+                    if (position >= game.players.size()) {
+                        seat[idx] = position; // in den Pool: kein Tausch nötig
+                    } else {
+                        reassign(seat, seatSpinners, idx, position);
+                    }
                 }
 
                 @Override
@@ -205,15 +211,21 @@ public class AdminEditActivity extends Activity {
 
     private void save() {
         int n = gifts.size();
+        String distBefore = game.distribution();
+        int curBefore = game.current;
+        boolean ownersChanged = false;
         for (int k = 0; k < n; k++) {
-            game.players.get(owner[k]).colorId = gifts.get(k);
+            Player pl = game.players.get(owner[k]);
+            if (pl.colorId != gifts.get(k)) ownersChanged = true;
+            pl.colorId = gifts.get(k);
         }
         if (game.isStarted()) {
             game.giftAt.clear();
-            for (int i = 0; i < n; i++) game.giftAt.add(0);
-            for (int k = 0; k < n; k++) game.giftAt.set(seat[k], gifts.get(k));
+            for (int i = 0; i < n; i++) game.giftAt.add(Game.NONE);
+            for (int k = 0; k < n; k++) if (seat[k] < n) game.giftAt.set(seat[k], gifts.get(k));
             game.unwrapped.clear();
-            for (int k = 0; k < n; k++) if (open[k]) game.unwrapped.add(gifts.get(k));
+            // Nur Geschenke, die vor jemandem liegen, können ausgepackt sein
+            for (int k = 0; k < n; k++) if (open[k] && seat[k] < n) game.unwrapped.add(gifts.get(k));
             game.current = currentSpinner.getSelectedItemPosition() >= 0 ? currentSpinner.getSelectedItemPosition() : 0;
             game.swapGift = -1;
             if (GameEngine.isOver(game)) {
@@ -223,6 +235,15 @@ public class AdminEditActivity extends Activity {
                 game.phase = Game.PHASE_TURN;
             }
         }
+        StringBuilder msg = new StringBuilder("Admin hat den Spielstand bearbeitet.");
+        if (game.isStarted()) {
+            String distAfter = game.distribution();
+            if (!distAfter.equals(distBefore)) msg.append(" Verteilung vorher: ").append(distBefore)
+                    .append(" | nachher: ").append(distAfter).append('.');
+            if (curBefore != game.current) msg.append(" Am Zug jetzt: ").append(game.players.get(game.current).name).append('.');
+        }
+        if (ownersChanged) msg.append(" Zuordnung der Besitzer wurde geändert.");
+        game.log(msg.toString());
         store.touchAndSave(game);
         Dialogs.toast(this, "Änderungen gespeichert.");
         finish();

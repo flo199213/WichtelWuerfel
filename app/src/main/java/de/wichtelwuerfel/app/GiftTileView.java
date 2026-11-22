@@ -27,6 +27,7 @@ public class GiftTileView extends View {
     private boolean unwrapped;
     private boolean showName = true;
     private boolean selected;
+    private boolean pool;
 
     public GiftTileView(Context c) {
         this(c, null);
@@ -51,6 +52,12 @@ public class GiftTileView extends View {
 
     public void setShowName(boolean show) {
         showName = show;
+        invalidate();
+    }
+
+    /** Markiert die Kachel als "liegt noch im Pool". */
+    public void setPool(boolean p) {
+        pool = p;
         invalidate();
     }
 
@@ -128,6 +135,20 @@ public class GiftTileView extends View {
             path.lineTo(bx - br * 0.1f, by + br * 0.38f);
             path.lineTo(bx + br * 0.5f, by - br * 0.35f);
             c.drawPath(path, stroke);
+        }
+
+        if (pool) {
+            // kleines "Pool"-Schild oben links
+            small.setTextSize(w * 0.085f);
+            float tw = small.measureText("Pool");
+            float bh = w * 0.13f, bw = tw + w * 0.1f;
+            float bx = rect.left + w * 0.04f, by = rect.top + w * 0.04f;
+            RectF r2 = new RectF(bx, by, bx + bw, by + bh);
+            badge.setColor(0xF2FFFFFF);
+            c.drawRoundRect(r2, bh / 2f, bh / 2f, badge);
+            small.setColor(0xFF4B30D9);
+            Paint.FontMetrics fm2 = small.getFontMetrics();
+            c.drawText("Pool", r2.centerX(), r2.centerY() - (fm2.ascent + fm2.descent) / 2f, small);
         }
 
         if (selected) {

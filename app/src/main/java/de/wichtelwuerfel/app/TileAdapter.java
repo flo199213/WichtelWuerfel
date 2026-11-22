@@ -15,6 +15,7 @@ public class TileAdapter extends BaseAdapter {
     private final Context context;
     private final List<Integer> ids = new ArrayList<>();
     private Set<Integer> unwrapped;
+    private java.util.Collection<Integer> pool;
     private int marked = -1;
     private boolean showNames = true;
 
@@ -26,6 +27,12 @@ public class TileAdapter extends BaseAdapter {
         ids.clear();
         ids.addAll(colorIds);
         this.unwrapped = unwrapped;
+        notifyDataSetChanged();
+    }
+
+    /** Geschenke, die als "im Pool" markiert werden sollen (oder null). */
+    public void setPool(java.util.Collection<Integer> pool) {
+        this.pool = pool;
         notifyDataSetChanged();
     }
 
@@ -61,6 +68,7 @@ public class TileAdapter extends BaseAdapter {
         v.set(id, unwrapped != null && unwrapped.contains(id));
         v.setShowName(showNames);
         v.setMarked(id == marked);
+        v.setPool(pool != null && pool.contains(id));
         return v;
     }
 }
