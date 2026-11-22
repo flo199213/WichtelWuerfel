@@ -122,8 +122,10 @@ public final class Ui {
      * nicht unter Status-/Navigationsleiste oder Tastatur liegen (auch bei Edge-to-Edge ab Android 15).
      */
     public static View setup(Activity a, int layoutRes) {
-        enableEdgeToEdge(a);
+        // Erst das Layout setzen (legt die DecorView an), dann die Systemleisten konfigurieren.
+        // Umgekehrt stürzt z. B. ColorOS 15 (OPPO) mit einer NullPointerException ab.
         a.setContentView(layoutRes);
+        enableEdgeToEdge(a);
         View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
         applyFonts(root);
         applySystemBarPadding(root);
@@ -142,11 +144,15 @@ public final class Ui {
         }
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
-            WindowInsetsController c = w.getInsetsController();
-            if (c != null) {
-                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                c.setSystemBarsAppearance(light, light);
+            try {
+                WindowInsetsController c = w.getDecorView().getWindowInsetsController();
+                if (c != null) {
+                    int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    c.setSystemBarsAppearance(light, light);
+                }
+            } catch (Exception ignored) {
+                // Herstellerspezifische Eigenheiten: dann bleiben die Standard-Symbolfarben
             }
         } else {
             int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
