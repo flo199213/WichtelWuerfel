@@ -43,7 +43,7 @@ Alternativ lässt sich der Ordner auch in Android Studio öffnen.
 - **Letztes Geschenk ausgepackt, aber jemand hat noch sein eigenes:** Das wird genau einmal angesagt. Danach liefert der Würfel gezielt das Ergebnis, das am schnellsten dazu führt, dass jeder ein fremdes Geschenk hat.
 - **Ende:** wenn alle Geschenke ausgepackt sind **und** niemand sein eigenes Geschenk vor sich hat.
 - **Anzeige im Spiel:** Die Kachel des Geschenks, das laut Spielverlauf vor dem Spieler liegt, leuchtet gold. Oben steht die aktive Spielzeit (zählt nur im Spielbildschirm und stoppt beim Spielende).
-- **Melodien & Ansagen:** Beim Starten bzw. Fortsetzen erklingt eine kurze Startmelodie mit Ansage („Los geht's! …“ bzw. „Willkommen zurück! …“), beim Spielende eine Gewinner-Melodie vor der Abschluss-Ansage. Die Melodien werden in der App synthetisiert (keine Audiodateien) und sind in den Optionen abschaltbar.
+- **Melodien & Ansagen:** Beim Starten bzw. Fortsetzen erklingt eine kurze Startmelodie mit Ansage („Los geht's! …“ bzw. „Willkommen zurück! …“), beim Spielende eine Gewinner-Melodie vor der Abschluss-Ansage. Die Melodien werden in der App synthetisiert (keine Audiodateien) und sind in den Optionen abschaltbar. Bei einer 6 gibt es zusätzlich einen Soundeffekt: „Wuhuuu“ in der Verteilrunde, eine Ringglocke „Ding Ding Ding“ beim Auspacken.
 - **Log:** Jedes Spiel führt ein Protokoll aller Vorgänge (Einstellungen → Log-Symbol, ohne Passwort). Es enthält nur, was am Tisch ohnehin sichtbar ist – nie, wem ein Geschenk gehört.
 - Besitzer sind nur im passwortgeschützten Admin-Bereich sichtbar (verdeckt bis zum Antippen; Screenshots dort gesperrt).
 

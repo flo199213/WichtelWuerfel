@@ -408,20 +408,37 @@ public class GameActivity extends Activity {
         dice.roll(roll, new Runnable() {
             @Override
             public void run() {
-                busy = false;
                 if (isFinishing()) return;
-                if (Game.PHASE_SWAP.equals(game.phase)) {
-                    showSwap(true);
-                } else if (Game.PHASE_PICK.equals(game.phase)) {
-                    showPick(true);
-                } else if (Game.PHASE_FINISHED.equals(game.phase)) {
-                    showEnd(true);
+                Runnable next = new Runnable() {
+                    @Override
+                    public void run() {
+                        busy = false;
+                        if (!isFinishing()) afterRoll();
+                    }
+                };
+                // Soundeffekt bei einer 6: "Wuhuuu" in der Verteilrunde, Ringglocke beim Auspacken
+                if (roll == 6 && store.melodyOn()) {
+                    if (Game.PHASE_PICK.equals(game.phase)) Melody.playWoohoo(next);
+                    else Melody.playBell(next);
                 } else {
-                    setHeader(game.lastPlayer, "Hat gewürfelt");
-                    showResult(game.lastText);
+                    next.run();
                 }
             }
         });
+    }
+
+    /** Anzeige nach dem Würfeln (und ggf. Soundeffekt). */
+    private void afterRoll() {
+        if (Game.PHASE_SWAP.equals(game.phase)) {
+            showSwap(true);
+        } else if (Game.PHASE_PICK.equals(game.phase)) {
+            showPick(true);
+        } else if (Game.PHASE_FINISHED.equals(game.phase)) {
+            showEnd(true);
+        } else {
+            setHeader(game.lastPlayer, "Hat gewürfelt");
+            showResult(game.lastText);
+        }
     }
 
     /** Auswahl im Tausch- bzw. Pool-Panel ({@code -1} = nicht getauscht / behalten). */

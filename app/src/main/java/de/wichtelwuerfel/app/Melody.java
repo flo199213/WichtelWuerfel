@@ -84,6 +84,113 @@ public final class Melody {
         }
     }
 
+    // ------------------------------------------------------------ Soundeffekte
+
+    /** "Wuhuuu!" – synthetischer Jubel-Ruf (Stimmklang mit Vokal "u"), für die 6 in der Verteilrunde. */
+    public static void playWoohoo(Runnable onDone) {
+        playSource(new PcmSource() {
+            @Override
+            public short[] make() {
+                return toPcm(woohoo(), 0.7f);
+            }
+        }, onDone);
+    }
+
+    /** Lautes "Ding Ding Ding" wie die Ringglocke beim Boxkampf, für die Auspack-6. */
+    public static void playBell(Runnable onDone) {
+        playSource(new PcmSource() {
+            @Override
+            public short[] make() {
+                return toPcm(bell(), 0.95f);
+            }
+        }, onDone);
+    }
+
+    /** Lineare Interpolation über Stützstellen. */
+    private static double interp(double t, double[] xs, double[] ys) {
+        if (t <= xs[0]) return ys[0];
+        for (int i = 1; i < xs.length; i++) {
+            if (t <= xs[i]) {
+                double f = (t - xs[i - 1]) / (xs[i] - xs[i - 1]);
+                return ys[i - 1] + f * (ys[i] - ys[i - 1]);
+            }
+        }
+        return ys[ys.length - 1];
+    }
+
+    private static double sq(double x) {
+        return x * x;
+    }
+
+    private static float[] woohoo() {
+        int len = (int) (1.15 * RATE);
+        float[] out = new float[len];
+        double[] tf = {0, 0.10, 0.26, 0.36, 0.50, 0.75, 1.15};
+        double[] f0s = {250, 330, 430, 520, 610, 560, 380};
+        double[] ta = {0, 0.04, 0.22, 0.28, 0.33, 0.40, 0.85, 1.15};
+        double[] am = {0, 0.9, 1.0, 0.15, 0.1, 1.0, 0.8, 0};
+        double phase = 0;
+        java.util.Random rnd = new java.util.Random(1);
+        float[] noise = new float[len];
+        for (int i = 0; i < len; i++) noise[i] = (float) rnd.nextGaussian();
+        double run = 0;
+        int win = 14;
+        for (int i = 0; i < len; i++) {
+            double t = i / (double) RATE;
+            double f0 = interp(t, tf, f0s);
+            if (t > 0.45) f0 *= 1 + 0.025 * Math.sin(2 * Math.PI * 5.5 * t); // leichtes Vibrato
+            double f2 = interp(t, new double[]{0, 0.08, 1.15}, new double[]{600, 820, 820}); // "w"-Anlaut
+            phase += 2 * Math.PI * f0 / RATE;
+            double v = 0;
+            for (int k = 1; k < 30; k++) {
+                double fk = k * f0;
+                if (fk >= 4500) break;
+                double env = Math.exp(-sq((fk - 320) / 90)) + 0.55 * Math.exp(-sq((fk - f2) / 110))
+                        + 0.12 * Math.exp(-sq((fk - 2400) / 220));
+                v += env / Math.sqrt(k) * Math.sin(k * phase);
+            }
+            v *= interp(t, ta, am);
+            // Hauch "h" zwischen den Silben (tiefpassgefiltertes Rauschen)
+            run += noise[i] - (i >= win ? noise[i - win] : 0);
+            double h = (t >= 0.26 && t <= 0.40)
+                    ? interp(t, new double[]{0.26, 0.30, 0.36, 0.40}, new double[]{0, 0.35, 0.35, 0}) : 0;
+            v += (run / win) * h * 0.5;
+            out[i] = (float) v;
+        }
+        return out;
+    }
+
+    private static float[] bell() {
+        int len = (int) (1.9 * RATE);
+        float[] out = new float[len];
+        // Teiltöne einer Metallglocke: Verhältnis, Lautstärke, Abklingrate
+        double[][] partials = {{1.0, 1.0, 1.4}, {2.32, 0.6, 1.9}, {2.95, 0.35, 2.4}, {4.25, 0.45, 3.0},
+                {5.4, 0.25, 3.8}, {6.63, 0.3, 4.5}, {8.9, 0.15, 6}};
+        double f = 1050;
+        double[] strikes = {0.0, 0.38, 0.76};
+        for (int si = 0; si < strikes.length; si++) {
+            int st = (int) (strikes[si] * RATE);
+            java.util.Random rnd = new java.util.Random(si + 7);
+            for (int i = 0; st + i < len; i++) {
+                double t = i / (double) RATE;
+                double v = 0;
+                for (double[] p : partials) v += p[1] * Math.sin(2 * Math.PI * f * p[0] * t + p[0]) * Math.exp(-t * p[2]);
+                v += rnd.nextGaussian() * Math.exp(-t * 90) * 0.6; // Anschlag
+                out[st + i] += (float) (v * Math.min(1, t / 0.002));
+            }
+        }
+        return out;
+    }
+
+    private static short[] toPcm(float[] mix, float peakTarget) {
+        float peak = 0.0001f;
+        for (float v : mix) peak = Math.max(peak, Math.abs(v));
+        float gain = peakTarget / peak;
+        short[] pcm = new short[mix.length];
+        for (int i = 0; i < mix.length; i++) pcm[i] = (short) (mix[i] * gain * 32767);
+        return pcm;
+    }
+
     private static short[] render(Note[] notes) {
         double end = 0;
         for (Note n : notes) end = Math.max(end, n.t + n.dur + 0.4);
@@ -104,23 +211,31 @@ public final class Melody {
                 mix[start + i] += (float) (tone * attack * decay * release * n.vol);
             }
         }
-        float peak = 0.0001f;
-        for (float v : mix) peak = Math.max(peak, Math.abs(v));
-        float gain = 0.55f / peak;
-        short[] pcm = new short[len];
-        for (int i = 0; i < len; i++) pcm[i] = (short) (mix[i] * gain * 32767);
-        return pcm;
+        return toPcm(mix, 0.55f);
+    }
+
+    private interface PcmSource {
+        short[] make();
+    }
+
+    private static void play(final Note[] notes, final Runnable onDone) {
+        playSource(new PcmSource() {
+            @Override
+            public short[] make() {
+                return render(notes);
+            }
+        }, onDone);
     }
 
     @SuppressWarnings("deprecation")
-    private static void play(final Note[] notes, final Runnable onDone) {
+    private static void playSource(final PcmSource source, final Runnable onDone) {
         stop();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 long durMs = 0;
                 try {
-                    short[] pcm = render(notes);
+                    short[] pcm = source.make();
                     durMs = pcm.length * 1000L / RATE;
                     AudioTrack t = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_MONO,
                             AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
