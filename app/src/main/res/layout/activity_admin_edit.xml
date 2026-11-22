@@ -78,7 +78,6 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
             android:fadingEdgeLength="24dp"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
