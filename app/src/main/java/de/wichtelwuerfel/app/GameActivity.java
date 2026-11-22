@@ -416,9 +416,9 @@ public class GameActivity extends Activity {
                         if (!isFinishing()) afterRoll();
                     }
                 };
-                // Soundeffekt bei einer 6: "Wuhuuu" in der Verteilrunde, Ringglocke beim Auspacken
+                // Soundeffekt bei einer 6: Klingeln in der Verteilrunde, Ringglocke beim Auspacken
                 if (roll == 6 && store.melodyOn()) {
-                    if (Game.PHASE_PICK.equals(game.phase)) Melody.playWoohoo(next);
+                    if (Game.PHASE_PICK.equals(game.phase)) Melody.playChime(next);
                     else Melody.playBell(next);
                 } else {
                     next.run();

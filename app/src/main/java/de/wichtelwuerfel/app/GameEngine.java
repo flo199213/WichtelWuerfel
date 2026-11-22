@@ -35,6 +35,8 @@ public final class GameEngine {
         public float boostStepPct = 3f;
         /** Obergrenze der 6-Wahrscheinlichkeit in Prozent. */
         public float boostMaxPct = 50f;
+        /** Garantie-6: nach so vielen Würfen ohne 6 kommt beim nächsten möglichen Wurf eine 6 (0 = aus). */
+        public int pityAfter = 10;
         /** Chance auf die 6 in der Verteilphase (Pool nicht leer), in Prozent. */
         public float poolSixPct = 35f;
         /** Bonus für Spieler, die noch nie ausgepackt haben. */
@@ -115,6 +117,7 @@ public final class GameEngine {
         g.swapGift = -1;
         g.turns = 0;
         g.playMillis = 0;
+        g.rollsWithoutSix = 0;
     }
 
     // --------------------------------------------------------------- Abfragen
@@ -199,7 +202,11 @@ public final class GameEngine {
         boolean hasGift = tappedGift != Game.NONE;
 
         boolean steered = !pool && allUnwrapped(g) && !isOver(g);
-        int roll = sample(probabilities(g, p, tappedGift, rules));
+        double[] pr = probabilities(g, p, tappedGift, rules);
+        boolean pity = pr[6] >= 1.0 && pityDue(g, rules);
+        int roll = sample(pr);
+        if (roll == 6) g.rollsWithoutSix = 0;
+        else g.rollsWithoutSix++;
 
         g.lastPlayer = p;
         g.lastRoll = roll;
@@ -207,7 +214,8 @@ public final class GameEngine {
         String head = name + " würfelt die " + roll + ". " + actionText(g, p, roll, pool, hasGift);
         String logHead = "Zug " + g.turns + ": " + name + " würfelt die " + roll
                 + (hasGift ? " mit " + Game.giftLabel(tappedGift) : " (ohne Geschenk)")
-                + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "");
+                + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "")
+                + (pity ? " (Garantie-6 nach " + rules.pityAfter + " Würfen ohne 6)" : "");
 
         if (roll == 6 && pool) {
             g.phase = Game.PHASE_PICK;
@@ -394,7 +402,7 @@ public final class GameEngine {
             double p6 = gift == Game.NONE
                     ? Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0))
                     : 1.0 / 6.0;
-            fill(pr, p6);
+            fill(pr, pityDue(g, rules) ? 1.0 : p6);
         } else if (allUnwrapped(g) && !isOver(g)) {
             // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
             int a = steeredAction(g);
@@ -404,11 +412,16 @@ public final class GameEngine {
             else if (a == A_SWAP_LN) pr[3] = 1.0;
             else pr[1] = 1.0;
         } else if (gift != Game.NONE && sixAllowed(g, seat, gift)) {
-            fill(pr, sixProbability(g, seat, rules));
+            fill(pr, pityDue(g, rules) ? 1.0 : sixProbability(g, seat, rules));
         } else {
             fill(pr, 0);
         }
         return pr;
+    }
+
+    /** Garantie-6 fällig? (zu viele Würfe in Folge ohne 6) – greift nur, wo eine 6 nach den Regeln möglich ist. */
+    public static boolean pityDue(Game g, Rules rules) {
+        return rules.pityAfter > 0 && g.rollsWithoutSix >= rules.pityAfter;
     }
 
     private static void fill(double[] pr, double p6) {

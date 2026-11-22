@@ -64,6 +64,8 @@ public final class Game {
     public int turns = 0;
     /** Aktive Spielzeit in Millisekunden (nur während der Spielbildschirm offen ist). */
     public long playMillis = 0;
+    /** Würfe in Folge ohne 6 (für die Garantie-6). */
+    public int rollsWithoutSix = 0;
 
     public boolean isStarted() {
         return !PHASE_SETUP.equals(phase);
@@ -164,6 +166,7 @@ public final class Game {
         o.put("swapGift", swapGift);
         o.put("turns", turns);
         o.put("playMillis", playMillis);
+        o.put("noSix", rollsWithoutSix);
         JSONArray lg = new JSONArray();
         for (LogEntry e : log) {
             JSONObject le = new JSONObject();
@@ -200,6 +203,7 @@ public final class Game {
         g.swapGift = o.optInt("swapGift", -1);
         g.turns = o.optInt("turns", 0);
         g.playMillis = o.optLong("playMillis", 0);
+        g.rollsWithoutSix = o.optInt("noSix", 0);
         JSONArray lg = o.optJSONArray("log");
         if (lg != null) for (int i = 0; i < lg.length(); i++) {
             JSONObject le = lg.optJSONObject(i);

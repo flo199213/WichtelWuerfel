@@ -86,13 +86,14 @@ public final class Melody {
 
     // ------------------------------------------------------------ Soundeffekte
 
-    /** "Wuhuuu!" – synthetischer Jubel-Ruf (Stimmklang mit Vokal "u"), für die 6 in der Verteilrunde. */
-    public static void playWoohoo(Runnable onDone) {
-        playSource(new PcmSource() {
-            @Override
-            public short[] make() {
-                return toPcm(woohoo(), 0.7f);
-            }
+    /** Nettes, helles Klingeln (Glöckchen-Arpeggio) für die 6 in der Verteilrunde. */
+    public static void playChime(Runnable onDone) {
+        play(new Note[]{
+                new Note(0.00, 88, 0.45, 0.8),  // E6
+                new Note(0.08, 91, 0.45, 0.8),  // G6
+                new Note(0.16, 96, 0.60, 0.9),  // C7
+                new Note(0.30, 100, 0.70, 0.6), // E7
+                new Note(0.30, 91, 0.70, 0.35), // G6
         }, onDone);
     }
 
@@ -104,60 +105,6 @@ public final class Melody {
                 return toPcm(bell(), 0.95f);
             }
         }, onDone);
-    }
-
-    /** Lineare Interpolation über Stützstellen. */
-    private static double interp(double t, double[] xs, double[] ys) {
-        if (t <= xs[0]) return ys[0];
-        for (int i = 1; i < xs.length; i++) {
-            if (t <= xs[i]) {
-                double f = (t - xs[i - 1]) / (xs[i] - xs[i - 1]);
-                return ys[i - 1] + f * (ys[i] - ys[i - 1]);
-            }
-        }
-        return ys[ys.length - 1];
-    }
-
-    private static double sq(double x) {
-        return x * x;
-    }
-
-    private static float[] woohoo() {
-        int len = (int) (1.15 * RATE);
-        float[] out = new float[len];
-        double[] tf = {0, 0.10, 0.26, 0.36, 0.50, 0.75, 1.15};
-        double[] f0s = {250, 330, 430, 520, 610, 560, 380};
-        double[] ta = {0, 0.04, 0.22, 0.28, 0.33, 0.40, 0.85, 1.15};
-        double[] am = {0, 0.9, 1.0, 0.15, 0.1, 1.0, 0.8, 0};
-        double phase = 0;
-        java.util.Random rnd = new java.util.Random(1);
-        float[] noise = new float[len];
-        for (int i = 0; i < len; i++) noise[i] = (float) rnd.nextGaussian();
-        double run = 0;
-        int win = 14;
-        for (int i = 0; i < len; i++) {
-            double t = i / (double) RATE;
-            double f0 = interp(t, tf, f0s);
-            if (t > 0.45) f0 *= 1 + 0.025 * Math.sin(2 * Math.PI * 5.5 * t); // leichtes Vibrato
-            double f2 = interp(t, new double[]{0, 0.08, 1.15}, new double[]{600, 820, 820}); // "w"-Anlaut
-            phase += 2 * Math.PI * f0 / RATE;
-            double v = 0;
-            for (int k = 1; k < 30; k++) {
-                double fk = k * f0;
-                if (fk >= 4500) break;
-                double env = Math.exp(-sq((fk - 320) / 90)) + 0.55 * Math.exp(-sq((fk - f2) / 110))
-                        + 0.12 * Math.exp(-sq((fk - 2400) / 220));
-                v += env / Math.sqrt(k) * Math.sin(k * phase);
-            }
-            v *= interp(t, ta, am);
-            // Hauch "h" zwischen den Silben (tiefpassgefiltertes Rauschen)
-            run += noise[i] - (i >= win ? noise[i - win] : 0);
-            double h = (t >= 0.26 && t <= 0.40)
-                    ? interp(t, new double[]{0.26, 0.30, 0.36, 0.40}, new double[]{0, 0.35, 0.35, 0}) : 0;
-            v += (run / win) * h * 0.5;
-            out[i] = (float) v;
-        }
-        return out;
     }
 
     private static float[] bell() {

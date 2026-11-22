@@ -208,6 +208,10 @@ public final class Store {
     public int boostStepPct() { return prefs.getInt("boostStep", 3); }
     public void setBoostStepPct(int v) { prefs.edit().putInt("boostStep", v).apply(); }
 
+    /** Garantie-6 nach so vielen Würfen ohne 6 (0 = aus). */
+    public int pityAfter() { return prefs.getInt("pityAfter", 10); }
+    public void setPityAfter(int v) { prefs.edit().putInt("pityAfter", v).apply(); }
+
     /** Chance auf die 6 in der Verteilphase in Prozent (normal wären ca. 17 %). */
     public int poolSixPct() { return prefs.getInt("poolSix", 35); }
     public void setPoolSixPct(int v) { prefs.edit().putInt("poolSix", v).apply(); }
@@ -226,6 +230,7 @@ public final class Store {
         r.boostIntervalMs = Math.max(1, boostIntervalMin()) * 60_000L;
         r.boostStepPct = boostStepPct();
         r.poolSixPct = poolSixPct();
+        r.pityAfter = pityAfter();
         r.newbieOn = newbieOn();
         r.newbieFactor = newbieFactor();
         r.elapsedMs = elapsedMs;

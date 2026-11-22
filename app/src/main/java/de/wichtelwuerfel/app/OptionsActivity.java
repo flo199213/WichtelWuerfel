@@ -341,6 +341,12 @@ public class OptionsActivity extends Activity {
     }
 
     private void buildSixOptions(LinearLayout box) {
+        addStepper(box, "Garantie-6: nach so vielen Würfen ohne 6 kommt beim nächsten möglichen Wurf eine 6 (0 = aus)",
+                " Würfe", 1, 0, 50, new IntGetter() {
+                    public int get() { return store.pityAfter(); }
+                }, new IntSetter() {
+                    public void set(int v) { store.setPityAfter(v); }
+                });
         addStepper(box, "Chance auf die 6, solange noch Geschenke im Pool liegen", " %", 5, 15, 80, new IntGetter() {
             public int get() { return store.poolSixPct(); }
         }, new IntSetter() {
