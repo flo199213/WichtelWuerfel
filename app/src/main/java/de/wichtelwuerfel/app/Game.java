@@ -59,6 +59,12 @@ public final class Game {
     public int lastPlayer = -1;
     public int lastRoll = 0;
     public String lastText = "";
+    /** Kurzform des letzten Ergebnisses für die Anzeige unter den Kacheln, z. B. "Anna: 4 – alle nach links". */
+    public String lastShort = "";
+
+    /** Abschluss-Ansage am Spielende (kommt nach Pause und Gewinner-Melodie). */
+    public static final String END_TEXT =
+            "Alle Geschenke sind ausgepackt und jeder hat ein Geschenk – das Spiel ist beendet! Viel Freude mit euren Geschenken!";
     /** In Phase SWAP: Farbe des Geschenks, das getauscht wird. */
     public int swapGift = -1;
     public int turns = 0;
@@ -163,6 +169,7 @@ public final class Game {
         o.put("lastPlayer", lastPlayer);
         o.put("lastRoll", lastRoll);
         o.put("lastText", lastText);
+        o.put("lastShort", lastShort);
         o.put("swapGift", swapGift);
         o.put("turns", turns);
         o.put("playMillis", playMillis);
@@ -200,6 +207,7 @@ public final class Game {
         g.lastPlayer = o.optInt("lastPlayer", -1);
         g.lastRoll = o.optInt("lastRoll", 0);
         g.lastText = o.optString("lastText", "");
+        g.lastShort = o.optString("lastShort", "");
         g.swapGift = o.optInt("swapGift", -1);
         g.turns = o.optInt("turns", 0);
         g.playMillis = o.optLong("playMillis", 0);

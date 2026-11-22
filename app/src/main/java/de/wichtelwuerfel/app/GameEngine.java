@@ -114,6 +114,7 @@ public final class GameEngine {
         g.lastPlayer = -1;
         g.lastRoll = 0;
         g.lastText = "";
+        g.lastShort = "";
         g.swapGift = -1;
         g.turns = 0;
         g.playMillis = 0;
@@ -217,6 +218,7 @@ public final class GameEngine {
                 + (steered ? " (Endspiel: Würfel gesteuert für das schnellste Spielende)" : "")
                 + (pity ? " (Garantie-6 nach " + rules.pityAfter + " Würfen ohne 6)" : "");
 
+        g.lastShort = name + ": " + roll + " – " + shortAction(g, p, roll, pool, tappedGift);
         if (roll == 6 && pool) {
             g.phase = Game.PHASE_PICK;
             g.lastText = head;
@@ -253,8 +255,8 @@ public final class GameEngine {
                 g.log(logHead + " → packt " + Game.giftLabel(tappedGift) + " aus ("
                         + g.unwrapped.size() + " von " + g.players.size() + " ausgepackt).");
                 if (allUnwrapped(g) && !isOver(g)) {
-                    head += " Das war das letzte eingepackte Geschenk! Aber noch hat nicht jeder ein fremdes Geschenk "
-                            + "vor sich – es geht weiter, bis das so ist.";
+                    head += " Das war das letzte Geschenk! Aber noch hat nicht jeder ein fremdes Geschenk vor sich "
+                            + "– das Spiel geht weiter!";
                     g.log("Alle Geschenke sind ausgepackt – es wird weitergespielt, bis jeder ein fremdes Geschenk hat.");
                 }
                 break;
@@ -301,9 +303,11 @@ public final class GameEngine {
             g.giftAt.set(p, poolGift); // ein evtl. vorhandenes Geschenk geht zurück in den Pool
             if (mine == Game.NONE) {
                 head = name + " hat sich Geschenk " + c.id + " (" + c.name + ") aus dem Pool genommen.";
+                g.lastShort = name + ": 6 – Geschenk " + c.id + " (" + c.name + ") aus dem Pool genommen";
                 g.log(name + " nimmt " + Game.giftLabel(poolGift) + " aus dem Pool. Verteilung: " + g.distribution());
             } else {
                 head = name + " hat das Geschenk gegen Geschenk " + c.id + " (" + c.name + ") aus dem Pool getauscht.";
+                g.lastShort = name + ": 6 – gegen Geschenk " + c.id + " (" + c.name + ") aus dem Pool getauscht";
                 g.log(name + " legt " + Game.giftLabel(mine) + " in den Pool und nimmt " + Game.giftLabel(poolGift)
                         + ". Verteilung: " + g.distribution());
             }
@@ -313,6 +317,7 @@ public final class GameEngine {
             }
         } else {
             head = name + " behält das Geschenk.";
+            g.lastShort = name + ": 6 – Geschenk behalten";
             g.log(name + " behält " + (mine == Game.NONE ? "nichts" : Game.giftLabel(mine)) + ".");
         }
         finishTurn(g, head);
@@ -336,13 +341,16 @@ public final class GameEngine {
                 g.log(name + " nimmt " + Game.giftLabel(otherGift) + " von " + g.players.get(q).name
                         + " (hatte selbst keins). Verteilung: " + g.distribution());
                 head = name + " hat sich Geschenk " + c.id + " (" + c.name + ") genommen.";
+                g.lastShort = name + ": 1 – Geschenk " + c.id + " (" + c.name + ") genommen";
             } else {
                 g.log(name + " tauscht " + Game.giftLabel(mine) + " mit " + g.players.get(q).name + " gegen "
                         + Game.giftLabel(otherGift) + ". Verteilung: " + g.distribution());
                 head = name + " hat gegen Geschenk " + c.id + " (" + c.name + ") getauscht.";
+                g.lastShort = name + ": 1 – Tausch gegen Geschenk " + c.id + " (" + c.name + ")";
             }
         } else {
             head = mine == Game.NONE ? name + " tauscht nicht." : name + " behält das Geschenk.";
+            g.lastShort = name + ": 1 – kein Tausch";
             g.log(name + " tauscht nicht.");
         }
         g.swapGift = -1;
@@ -354,13 +362,28 @@ public final class GameEngine {
         int next = (g.lastPlayer + 1) % n;
         if (isOver(g)) {
             g.phase = Game.PHASE_FINISHED;
-            g.lastText = head + " Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk – das Spiel ist beendet! "
-                    + "Viel Freude mit euren Geschenken!";
+            // Nur der Aktionsteil – die Abschluss-Ansage (Game.END_TEXT) folgt nach Pause und Melodie,
+            // damit die Geschenke zuerst noch weitergegeben werden können.
+            g.lastText = head;
             g.log("Spiel beendet nach " + g.turns + " Zügen. Verteilung: " + g.distribution());
         } else {
             g.current = next;
             g.phase = Game.PHASE_RESULT;
             g.lastText = head + " Danach ist " + g.players.get(next).name + " am Zug…";
+        }
+    }
+
+    /** Kurzform der auszuführenden Aktion, z. B. "alle Geschenke nach links". */
+    private static String shortAction(Game g, int seat, int roll, boolean pool, int gift) {
+        switch (roll) {
+            case 1: return "Tausch gegen ein beliebiges Geschenk";
+            case 2: return "Tausch mit " + g.players.get(rightNeighbor(g, seat)).name;
+            case 3: return "Tausch mit " + g.players.get(leftNeighbor(g, seat)).name;
+            case 4: return "alle Geschenke nach links";
+            case 5: return "alle Geschenke nach rechts";
+            default:
+                if (pool) return "Geschenk aus dem Pool aussuchen";
+                return "Geschenk " + GiftColors.byId(gift).id + " auspacken";
         }
     }
 

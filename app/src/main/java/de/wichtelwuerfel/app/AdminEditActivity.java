@@ -230,7 +230,7 @@ public class AdminEditActivity extends Activity {
             game.swapGift = -1;
             if (GameEngine.isOver(game)) {
                 game.phase = Game.PHASE_FINISHED;
-                game.lastText = "Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk vor sich.";
+                game.lastText = "";
             } else {
                 game.phase = Game.PHASE_TURN;
             }

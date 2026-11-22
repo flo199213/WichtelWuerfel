@@ -27,7 +27,9 @@ public class GameActivity extends Activity {
 
     private View panelTurn, panelSwap, panelResult, panelEnd;
     private TileGrid gridTurn, gridSwap;
-    private TextView swapQuestion, playTime;
+    private TextView swapQuestion, playTime, lastResult;
+    /** Ablauf am Spielende (Pause → Melodie → Abschluss-Ansage). */
+    private Runnable endStep;
     private android.widget.Button btnNoSwap;
     private TextView turnInfo, whoLabel, whoName, resultText, swapText, endText, skipHint, turnTitle, turnHint;
     private AvatarView avatar;
@@ -99,6 +101,7 @@ public class GameActivity extends Activity {
         gridSwap = (TileGrid) findViewById(R.id.gridSwap);
         swapQuestion = (TextView) findViewById(R.id.swapQuestion);
         playTime = (TextView) findViewById(R.id.playTime);
+        lastResult = (TextView) findViewById(R.id.lastResult);
         btnNoSwap = (android.widget.Button) findViewById(R.id.btnNoSwap);
         turnInfo = (TextView) findViewById(R.id.turnInfo);
         whoLabel = (TextView) findViewById(R.id.whoLabel);
@@ -235,6 +238,7 @@ public class GameActivity extends Activity {
         speaker.stop();
         Melody.stop();
         handler.removeCallbacks(clock);
+        if (endStep != null) handler.removeCallbacks(endStep);
         if (game != null && activeSince > 0) {
             game.playMillis += SystemClock.elapsedRealtime() - activeSince;
             activeSince = 0;
@@ -301,6 +305,13 @@ public class GameActivity extends Activity {
             int tracked = game.giftAt.get(game.current);
             gridTurn.setItems(GameEngine.turnChoices(game), game.unwrapped, null,
                     tracked == Game.NONE ? GiftTileView.NO_GIFT : tracked);
+            // letztes Ergebnis in Kurzform stehen lassen – falls jemand es verpasst hat
+            if (game.lastShort != null && game.lastShort.length() > 0) {
+                lastResult.setText("Zuletzt: " + game.lastShort);
+                lastResult.setVisibility(View.VISIBLE);
+            } else {
+                lastResult.setVisibility(View.GONE);
+            }
             show(panelTurn);
         } else if (Game.PHASE_SWAP.equals(ph)) {
             showSwap(resumed);
@@ -353,20 +364,37 @@ public class GameActivity extends Activity {
         }
         int last = game.lastPlayer >= 0 ? game.lastPlayer : game.current;
         setHeader(last, "Zuletzt gewürfelt");
-        endText.setText(game.lastText.length() > 0 ? game.lastText
-                : "Alle Geschenke sind ausgepackt und jeder hat ein fremdes Geschenk vor sich.");
+        endText.setText(game.lastText.length() > 0 ? game.lastText + "\n\n" + Game.END_TEXT : Game.END_TEXT);
         show(panelEnd);
         if (speak) {
-            if (store.melodyOn()) {
-                // Gewinner-Melodie, danach die Abschluss-Ansage
-                Melody.playWin(new Runnable() {
+            // 1) Aktion ansagen (Geschenke müssen evtl. noch weitergegeben werden)
+            // 2) 2 Sekunden Pause  3) Gewinner-Melodie  4) Abschluss-Ansage
+            final Runnable finale = new Runnable() {
+                @Override
+                public void run() {
+                    if (isFinishing()) return;
+                    if (store.melodyOn()) {
+                        Melody.playWin(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!isFinishing()) speak(Game.END_TEXT, null);
+                            }
+                        });
+                    } else {
+                        speak(Game.END_TEXT, null);
+                    }
+                }
+            };
+            endStep = finale;
+            if (game.lastText.length() > 0) {
+                speak(game.lastText, new Runnable() {
                     @Override
                     public void run() {
-                        if (!isFinishing()) speak(game.lastText, null);
+                        handler.postDelayed(finale, 2000);
                     }
                 });
             } else {
-                speak(game.lastText, null);
+                handler.post(finale);
             }
         }
     }
