@@ -282,6 +282,11 @@ public class OptionsActivity extends Activity {
     }
 
     private void buildSixOptions(LinearLayout box) {
+        addStepper(box, "Chance auf die 6, solange noch Geschenke im Pool liegen", " %", 5, 15, 80, new IntGetter() {
+            public int get() { return store.poolSixPct(); }
+        }, new IntSetter() {
+            public void set(int v) { store.setPoolSixPct(v); }
+        });
         addSwitch(box, "Chance auf die 6 steigt mit der Zeit", store.boostOn(), new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean c) {

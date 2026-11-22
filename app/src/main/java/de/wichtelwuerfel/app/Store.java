@@ -208,6 +208,10 @@ public final class Store {
     public int boostStepPct() { return prefs.getInt("boostStep", 3); }
     public void setBoostStepPct(int v) { prefs.edit().putInt("boostStep", v).apply(); }
 
+    /** Chance auf die 6 in der Verteilphase in Prozent (normal wären ca. 17 %). */
+    public int poolSixPct() { return prefs.getInt("poolSix", 35); }
+    public void setPoolSixPct(int v) { prefs.edit().putInt("poolSix", v).apply(); }
+
     public boolean newbieOn() { return prefs.getBoolean("newbieOn", true); }
     public void setNewbieOn(boolean v) { prefs.edit().putBoolean("newbieOn", v).apply(); }
 
@@ -221,6 +225,7 @@ public final class Store {
         r.boostStartMs = boostStartMin() * 60_000L;
         r.boostIntervalMs = Math.max(1, boostIntervalMin()) * 60_000L;
         r.boostStepPct = boostStepPct();
+        r.poolSixPct = poolSixPct();
         r.newbieOn = newbieOn();
         r.newbieFactor = newbieFactor();
         r.elapsedMs = elapsedMs;

@@ -62,7 +62,7 @@
     <string name="opt_voice_female">Weibliche Gerätestimme (für „Natürlich weiblich“ und „Cute“)</string>
     <string name="opt_voice_male">Männliche Gerätestimme (für „Natürlich männlich“ und „Micky Maus“)</string>
     <string name="opt_six">Würfelglück für die 6</string>
-    <string name="opt_six_hint">Je länger gespielt wird, desto öfter fällt die 6. Gezählt wird nur die Zeit im Spielbildschirm. Grundchance: 1 zu 6 (ca. 17 %), höchstens 50 %.</string>
+    <string name="opt_six_hint">In der Verteilphase (Pool nicht leer) gilt eine eigene, erhöhte Chance. Danach gilt fürs Auspacken: Grundchance 1 zu 6 (ca. 17 %), die mit der Spielzeit steigt (höchstens 50 %). Gezählt wird nur die Zeit im Spielbildschirm.</string>
     <string name="opt_font">Schrift der Überschriften</string>
     <string name="opt_admin">Admin-Passwort</string>
 

@@ -35,6 +35,8 @@ public final class GameEngine {
         public float boostStepPct = 3f;
         /** Obergrenze der 6-Wahrscheinlichkeit in Prozent. */
         public float boostMaxPct = 50f;
+        /** Chance auf die 6 in der Verteilphase (Pool nicht leer), in Prozent. */
+        public float poolSixPct = 35f;
         /** Bonus für Spieler, die noch nie ausgepackt haben. */
         public boolean newbieOn = true;
         public float newbieFactor = 1.10f;
@@ -189,8 +191,9 @@ public final class GameEngine {
         boolean steered = false;
         int roll;
         if (pool) {
-            // Verteilphase: normaler Würfel, die 6 bedeutet "aus dem Pool aussuchen"
-            roll = 1 + RANDOM.nextInt(6);
+            // Verteilphase: die 6 bedeutet "aus dem Pool aussuchen" – mit erhöhter, einstellbarer Chance
+            double p6 = Math.max(1.0 / 6.0, Math.min(0.9, rules.poolSixPct / 100.0));
+            roll = RANDOM.nextDouble() < p6 ? 6 : 1 + RANDOM.nextInt(5);
         } else if (allUnwrapped(g) && !isOver(g)) {
             // Endspiel: Würfel liefert das Ergebnis, das am schnellsten zum Spielende führt.
             roll = steeredRoll(g);
