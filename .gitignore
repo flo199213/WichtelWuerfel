@@ -10,3 +10,11 @@
 .cxx/
 *.apk
 absturz-log.txt
+
+# tool outputs
+tools/stubcheck/build/
+tools/sim/build/
+docs/Erklaervideo/quellcode/parts/
+docs/Erklaervideo/quellcode/*.wav
+docs/Erklaervideo/quellcode/*.jpg
+docs/Erklaervideo/quellcode/__pycache__/

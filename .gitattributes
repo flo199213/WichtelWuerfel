@@ -1,0 +1,9 @@
+# Windows batch files must keep CRLF line endings
+*.bat text eol=crlf
+gradlew text eol=lf
+*.apk binary
+*.mp4 binary
+*.wav binary
+*.ttf binary
+*.png binary
+*.jar binary

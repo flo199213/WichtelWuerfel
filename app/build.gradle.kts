@@ -11,8 +11,8 @@ android {
         // Android 5.0 (Lollipop) bis Android 16+: deckt praktisch alle aktiven Geräte ab.
         minSdk = 21
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 11
+        versionName = "1.10.0"
     }
 
     buildTypes {

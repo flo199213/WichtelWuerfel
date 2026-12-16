@@ -1,0 +1,814 @@
+# Format: "class <full decl>" then member lines; "end"
+package android.content
+class public abstract class Context
+public static final String INPUT_METHOD_SERVICE = "";
+public static final String PRINT_SERVICE = "";
+public static final String CLIPBOARD_SERVICE = "";
+public android.content.pm.PackageManager getPackageManager()
+public String getPackageName()
+public static final int MODE_PRIVATE = 0;
+public abstract Context getApplicationContext();
+public abstract android.content.res.Resources getResources();
+public abstract android.content.res.AssetManager getAssets();
+public abstract java.io.File getFilesDir();
+public abstract SharedPreferences getSharedPreferences(String n, int m);
+public abstract Object getSystemService(String n);
+public abstract void startActivity(Intent i);
+end
+class public interface SharedPreferences
+String getString(String k, String d);
+int getInt(String k, int d);
+float getFloat(String k, float d);
+long getLong(String k, long d);
+boolean getBoolean(String k, boolean d);
+boolean contains(String k);
+Editor edit();
+end
+class public interface SharedPreferences.Editor
+Editor putString(String k, String v);
+Editor putInt(String k, int v);
+Editor putFloat(String k, float v);
+Editor putBoolean(String k, boolean v);
+Editor remove(String k);
+void apply();
+end
+class public class Intent
+public Intent(Context c, Class<?> cls) {}
+public Intent(String a) {}
+public static final String ACTION_SEND = "";
+public static final String EXTRA_SUBJECT = "";
+public static final String EXTRA_TEXT = "";
+public Intent setType(String t)
+public static Intent createChooser(Intent i, CharSequence t)
+public Intent putExtra(String n, String v)
+public String getStringExtra(String n)
+public boolean getBooleanExtra(String n, boolean d)
+public Intent putExtra(String n, boolean v)
+end
+class public interface DialogInterface
+end
+class public interface DialogInterface.OnClickListener
+void onClick(DialogInterface d, int which);
+end
+package android.content.res
+class public class Resources
+public android.util.DisplayMetrics getDisplayMetrics()
+end
+class public class AssetManager
+end
+package android.util
+class public class DisplayMetrics
+public float density;
+end
+class public interface AttributeSet
+end
+class public class AtomicFile
+public AtomicFile(java.io.File f) {}
+public java.io.FileInputStream openRead() throws java.io.FileNotFoundException
+public java.io.FileOutputStream startWrite() throws java.io.IOException
+public void finishWrite(java.io.FileOutputStream s)
+public void failWrite(java.io.FileOutputStream s)
+end
+class public class Base64
+public static final int NO_WRAP = 2;
+public static String encodeToString(byte[] b, int f)
+end
+package android.os
+class public class Bundle
+public Bundle() {}
+public long getLong(String k, long d)
+public int getInt(String k, int d)
+public void putLong(String k, long v)
+public void putInt(String k, int v)
+end
+class public class Build
+public static final String MANUFACTURER = "";
+public static final String MODEL = "";
+public static final String DEVICE = "";
+end
+class public static class Build.VERSION
+public static final int SDK_INT = 0;
+public static final String RELEASE = "";
+end
+class public class Handler
+public Handler(Looper l) {}
+public final boolean post(Runnable r)
+public final boolean postDelayed(Runnable r, long d)
+public final void removeCallbacks(Runnable r)
+public final void removeCallbacksAndMessages(Object t)
+end
+class public final class Looper
+public static Looper getMainLooper() { return null; }
+end
+class public final class SystemClock
+public static long uptimeMillis()
+public static long elapsedRealtime()
+end
+class public final class CancellationSignal
+public boolean isCanceled()
+end
+class public class ParcelFileDescriptor
+public java.io.FileDescriptor getFileDescriptor()
+end
+package android.app
+class public class Activity extends android.content.ContextWrapper
+protected void onCreate(android.os.Bundle b)
+protected void onResume()
+protected void onPause()
+protected void onDestroy()
+protected void onSaveInstanceState(android.os.Bundle b)
+public void setContentView(int id)
+public void setContentView(android.view.View v)
+public <T extends android.view.View> T findViewById(int id)
+public android.view.Window getWindow()
+public void finish()
+public boolean isFinishing()
+public void recreate()
+public android.content.Intent getIntent()
+end
+class public class AlertDialog extends android.app.Dialog implements android.content.DialogInterface
+end
+class public static class AlertDialog.Builder
+public Builder(android.content.Context c) {}
+public Builder setTitle(CharSequence t)
+public Builder setMessage(CharSequence t)
+public Builder setView(android.view.View v)
+public Builder setPositiveButton(CharSequence t, android.content.DialogInterface.OnClickListener l)
+public Builder setNegativeButton(CharSequence t, android.content.DialogInterface.OnClickListener l)
+public AlertDialog create()
+public AlertDialog show()
+end
+class public class Dialog
+public android.view.Window getWindow()
+public void show()
+end
+package android.content
+class public class ContextWrapper extends Context
+public Context getApplicationContext()
+public android.content.res.Resources getResources()
+public android.content.res.AssetManager getAssets()
+public java.io.File getFilesDir()
+public SharedPreferences getSharedPreferences(String n, int m)
+public Object getSystemService(String n)
+public void startActivity(Intent i)
+end
+package android.graphics
+class public class Color
+public static final int TRANSPARENT = 0;
+public static int red(int c)
+public static void colorToHSV(int c, float[] hsv)
+public static int green(int c)
+public static int blue(int c)
+end
+class public class Canvas
+public void drawRoundRect(RectF r, float rx, float ry, Paint p)
+public void drawRect(RectF r, Paint p)
+public void drawRect(float l, float t, float r, float b, Paint p)
+public void drawCircle(float x, float y, float r, Paint p)
+public void drawPath(Path p, Paint paint)
+public void drawText(String t, float x, float y, Paint p)
+public void drawLine(float a, float b, float c, float d, Paint p)
+public void drawArc(RectF o, float s, float sw, boolean c, Paint p)
+public void drawOval(RectF o, Paint p)
+public int save()
+public void restore()
+public void translate(float x, float y)
+public void rotate(float d)
+public boolean clipPath(Path p)
+end
+class public class Paint
+public static final int ANTI_ALIAS_FLAG = 1;
+public Paint() {}
+public Paint(int f) {}
+public void setColor(int c)
+public void setStyle(Style s)
+public void setStrokeWidth(float w)
+public void setStrokeCap(Cap c)
+public void setStrokeJoin(Join j)
+public void setTextAlign(Align a)
+public Typeface setTypeface(Typeface t)
+public void setTextSize(float s)
+public void setShadowLayer(float r, float dx, float dy, int c)
+public void clearShadowLayer()
+public FontMetrics getFontMetrics()
+public float measureText(String t)
+public Shader setShader(Shader s)
+public void setAlpha(int a)
+public ColorFilter setColorFilter(ColorFilter f)
+public PathEffect setPathEffect(PathEffect e)
+end
+class public enum Paint.Style
+FILL, STROKE;
+end
+class public enum Paint.Cap
+ROUND;
+end
+class public enum Paint.Join
+ROUND;
+end
+class public enum Paint.Align
+CENTER;
+end
+class public static class Paint.FontMetrics
+public float ascent; public float descent;
+end
+class public class Path
+public void reset()
+public void moveTo(float x, float y)
+public void lineTo(float x, float y)
+public void quadTo(float a, float b, float c, float d)
+public void cubicTo(float a, float b, float c, float d, float e, float f)
+public void close()
+public void addRoundRect(RectF r, float rx, float ry, Direction d)
+end
+class public class RectF
+public float left, top, right, bottom;
+public RectF() {}
+public RectF(RectF r) {}
+public RectF(float l, float t, float r, float b) {}
+public void set(float l, float t, float r, float b)
+public final float width()
+public final float height()
+public final float centerX()
+public final float centerY()
+public void inset(float dx, float dy)
+end
+class public final class Rect
+public int left, top, right, bottom;
+public final int width()
+public final int height()
+end
+class public class Shader
+end
+class public enum Shader.TileMode
+CLAMP;
+end
+class public class LinearGradient extends Shader
+public LinearGradient(float a, float b, float c, float d, int c0, int c1, Shader.TileMode t) {}
+end
+class public class ColorFilter
+end
+class public class PathEffect
+end
+class public class DashPathEffect extends PathEffect
+public DashPathEffect(float[] i, float p) {}
+end
+class public class PixelFormat
+public static final int TRANSLUCENT = -3;
+end
+class public class Typeface
+public static final Typeface DEFAULT = null;
+public static final Typeface DEFAULT_BOLD = null;
+public static final Typeface SANS_SERIF = null;
+public static final Typeface MONOSPACE = null;
+public static final int BOLD = 1;
+public static Typeface createFromAsset(android.content.res.AssetManager m, String p)
+public static Typeface create(Typeface f, int s)
+end
+class public final class Insets
+public final int left = 0, top = 0, right = 0, bottom = 0;
+end
+package android.graphics.drawable
+class public abstract class Drawable
+public final android.graphics.Rect getBounds()
+protected void onBoundsChange(android.graphics.Rect b)
+public abstract void draw(android.graphics.Canvas c);
+public abstract void setAlpha(int a);
+public abstract void setColorFilter(android.graphics.ColorFilter f);
+public abstract int getOpacity();
+end
+package android.graphics.pdf
+class public class PdfDocument
+public Page startPage(PageInfo i)
+public void finishPage(Page p)
+public void writeTo(java.io.OutputStream o) throws java.io.IOException
+public void close()
+end
+class public static final class PdfDocument.Page
+public android.graphics.Canvas getCanvas()
+public PageInfo getInfo()
+end
+class public static final class PdfDocument.PageInfo
+public int getPageWidth()
+public int getPageHeight()
+end
+package android.print.pdf
+class public class PrintedPdfDocument extends android.graphics.pdf.PdfDocument
+public PrintedPdfDocument(android.content.Context c, android.print.PrintAttributes a) {}
+public Page startPage(int n)
+end
+package android.print
+class public final class PageRange
+public static final PageRange ALL_PAGES = null;
+public PageRange(int s, int e) {}
+public int getStart()
+public int getEnd()
+end
+class public final class PrintAttributes
+public static final int COLOR_MODE_COLOR = 2;
+end
+class public static final class PrintAttributes.Builder
+public Builder setMediaSize(MediaSize m)
+public Builder setColorMode(int c)
+public Builder setMinMargins(Margins m)
+public PrintAttributes build()
+end
+class public static final class PrintAttributes.MediaSize
+public static final MediaSize ISO_A4 = null;
+end
+class public static final class PrintAttributes.Margins
+public static final Margins NO_MARGINS = null;
+end
+class public final class PrintDocumentInfo
+public static final int CONTENT_TYPE_DOCUMENT = 0;
+end
+class public static final class PrintDocumentInfo.Builder
+public Builder(String n) {}
+public Builder setContentType(int t)
+public Builder setPageCount(int c)
+public PrintDocumentInfo build()
+end
+class public abstract class PrintDocumentAdapter
+public abstract void onLayout(PrintAttributes o, PrintAttributes n, android.os.CancellationSignal c, LayoutResultCallback cb, android.os.Bundle e);
+public abstract void onWrite(PageRange[] p, android.os.ParcelFileDescriptor d, android.os.CancellationSignal c, WriteResultCallback cb);
+end
+class public static abstract class PrintDocumentAdapter.LayoutResultCallback
+public void onLayoutFinished(PrintDocumentInfo i, boolean c)
+public void onLayoutCancelled()
+end
+class public static abstract class PrintDocumentAdapter.WriteResultCallback
+public void onWriteFinished(PageRange[] p)
+public void onWriteFailed(CharSequence e)
+public void onWriteCancelled()
+end
+class public final class PrintManager
+public PrintJob print(String n, PrintDocumentAdapter a, PrintAttributes at)
+end
+class public final class PrintJob
+end
+package android.speech.tts
+class public class TextToSpeech
+public java.util.Set<Voice> getVoices()
+public int setVoice(Voice v)
+public int setPitch(float p)
+public static final int SUCCESS = 0;
+public static final int QUEUE_FLUSH = 0;
+public static final int LANG_MISSING_DATA = -1;
+public static final int LANG_NOT_SUPPORTED = -2;
+public TextToSpeech(android.content.Context c, OnInitListener l) {}
+public int setLanguage(java.util.Locale l)
+public int setOnUtteranceProgressListener(UtteranceProgressListener l)
+public int setSpeechRate(float r)
+public int speak(CharSequence t, int q, android.os.Bundle p, String id)
+public int stop()
+public void shutdown()
+end
+class public interface TextToSpeech.OnInitListener
+void onInit(int status);
+end
+class public abstract class UtteranceProgressListener
+public abstract void onStart(String id);
+public abstract void onDone(String id);
+@Deprecated public abstract void onError(String id);
+public void onError(String id, int code)
+public void onStop(String id, boolean i)
+end
+package android.text
+class public interface Editable extends CharSequence
+end
+class public interface TextWatcher
+void beforeTextChanged(CharSequence s, int a, int b, int c);
+void onTextChanged(CharSequence s, int a, int b, int c);
+void afterTextChanged(Editable s);
+end
+class public class InputType
+public static final int TYPE_CLASS_TEXT = 1;
+public static final int TYPE_TEXT_VARIATION_PASSWORD = 128;
+public static final int TYPE_TEXT_FLAG_CAP_WORDS = 8192;
+end
+package android.animation
+class public abstract class Animator
+public void addListener(AnimatorListener l)
+public void removeAllListeners()
+public void cancel()
+public void start()
+end
+class public static interface Animator.AnimatorListener
+end
+class public abstract class AnimatorListenerAdapter implements Animator.AnimatorListener
+public void onAnimationEnd(Animator a)
+end
+class public class ValueAnimator extends Animator
+public static ValueAnimator ofFloat(float... v)
+public ValueAnimator setDuration(long d)
+public void setInterpolator(android.animation.TimeInterpolator i)
+public void addUpdateListener(AnimatorUpdateListener l)
+public Object getAnimatedValue()
+end
+class public static interface ValueAnimator.AnimatorUpdateListener
+void onAnimationUpdate(ValueAnimator a);
+end
+class public interface TimeInterpolator
+end
+package android.view.animation
+class public class DecelerateInterpolator implements android.animation.TimeInterpolator
+public DecelerateInterpolator(float f) {}
+end
+package android.view
+class public class View
+public static final int VISIBLE = 0;
+public static final int INVISIBLE = 4;
+public static final int GONE = 8;
+public static final int LAYER_TYPE_SOFTWARE = 1;
+public static final int SYSTEM_UI_FLAG_LAYOUT_STABLE = 256;
+public static final int SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN = 1024;
+public static final int SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION = 512;
+public static final int SYSTEM_UI_FLAG_LIGHT_STATUS_BAR = 8192;
+public static final int SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR = 16;
+public View(android.content.Context c) {}
+public View(android.content.Context c, android.util.AttributeSet a) {}
+public android.content.Context getContext()
+public <T extends View> T findViewById(int id)
+public Object getTag()
+public void setOnClickListener(OnClickListener l)
+public void setVisibility(int v)
+public void setAlpha(float a)
+public void setBackground(android.graphics.drawable.Drawable d)
+public void setBackgroundResource(int r)
+public void setElevation(float e)
+public void setPadding(int l, int t, int r, int b)
+public int getPaddingLeft()
+public int getPaddingTop()
+public int getPaddingRight()
+public int getPaddingBottom()
+public void setOnApplyWindowInsetsListener(OnApplyWindowInsetsListener l)
+public void requestApplyInsets()
+public void setLayoutParams(ViewGroup.LayoutParams p)
+public final int getWidth()
+public final int getHeight()
+public void invalidate()
+public void postInvalidateOnAnimation()
+public void setLayerType(int t, android.graphics.Paint p)
+public void setContentDescription(CharSequence c)
+public void setRotation(float r)
+public void setScaleX(float s)
+public void setScaleY(float s)
+protected void onDraw(android.graphics.Canvas c)
+protected void onMeasure(int w, int h)
+protected final void setMeasuredDimension(int w, int h)
+protected void onDetachedFromWindow()
+public android.os.IBinder getWindowToken()
+public final void measure(int w, int h)
+public void layout(int l, int t, int r, int b)
+public final int getMeasuredWidth()
+public final int getMeasuredHeight()
+public void requestLayout()
+public void clearFocus()
+public boolean isFocused()
+public void setFocusable(boolean f)
+public void setFocusableInTouchMode(boolean f)
+public void setOnFocusChangeListener(OnFocusChangeListener l)
+public boolean requestFocus()
+public void setEnabled(boolean e)
+public void setSystemUiVisibility(int v)
+public void setBackgroundColor(int c)
+public void setFitsSystemWindows(boolean f)
+public WindowInsetsController getWindowInsetsController()
+public boolean post(Runnable r)
+public static final int FOCUS_DOWN = 130;
+public void setStateListAnimator(Object a)
+end
+class public static class View.MeasureSpec
+public static int getSize(int s)
+public static int getMode(int s)
+public static int makeMeasureSpec(int s, int m)
+public static final int EXACTLY = 1073741824;
+end
+class public interface View.OnFocusChangeListener
+void onFocusChange(View v, boolean h);
+end
+class public interface View.OnClickListener
+void onClick(View v);
+end
+class public interface View.OnApplyWindowInsetsListener
+WindowInsets onApplyWindowInsets(View v, WindowInsets i);
+end
+class public abstract class ViewGroup extends View
+public ViewGroup(android.content.Context c) { super(c); }
+public ViewGroup(android.content.Context c, android.util.AttributeSet a) { super(c); }
+public int getChildCount()
+public View getChildAt(int i)
+public void removeAllViews()
+public void setClipChildren(boolean c)
+public void setClipToPadding(boolean c)
+public void removeViewAt(int i)
+protected void onLayout(boolean c, int l, int t, int r, int b)
+public void addView(View v)
+public void addView(View v, LayoutParams p)
+end
+class public static class ViewGroup.LayoutParams
+public static final int WRAP_CONTENT = -2;
+public static final int MATCH_PARENT = -1;
+end
+class public static class ViewGroup.MarginLayoutParams extends LayoutParams
+public int leftMargin;
+public int topMargin;
+end
+class public final class WindowInsets
+public android.graphics.Insets getInsets(int t)
+public int getSystemWindowInsetLeft()
+public int getSystemWindowInsetTop()
+public int getSystemWindowInsetRight()
+public int getSystemWindowInsetBottom()
+end
+class public static final class WindowInsets.Type
+public static int systemBars()
+public static int displayCutout()
+public static int ime()
+end
+class public interface WindowInsetsController
+int APPEARANCE_LIGHT_STATUS_BARS = 8;
+int APPEARANCE_LIGHT_NAVIGATION_BARS = 16;
+void setSystemBarsAppearance(int a, int m);
+end
+class public abstract class Window
+public void addFlags(int f)
+public void clearFlags(int f)
+public abstract void setStatusBarColor(int c);
+public abstract void setNavigationBarColor(int c);
+public void setDecorFitsSystemWindows(boolean d)
+public WindowInsetsController getInsetsController()
+public abstract View getDecorView();
+public void setNavigationBarContrastEnforced(boolean e)
+public void setSoftInputMode(int m)
+end
+class public interface WindowManager
+end
+class public static class WindowManager.LayoutParams extends ViewGroup.LayoutParams
+public static final int FLAG_KEEP_SCREEN_ON = 128;
+public static final int FLAG_SECURE = 8192;
+public static final int FLAG_TRANSLUCENT_STATUS = 1;
+public static final int FLAG_TRANSLUCENT_NAVIGATION = 2;
+public static final int FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS = 4;
+public static final int SOFT_INPUT_STATE_VISIBLE = 4;
+end
+class public class Gravity
+public static final int CENTER = 17;
+public static final int CENTER_VERTICAL = 16;
+end
+class public class KeyEvent
+end
+class public abstract class LayoutInflater
+public static LayoutInflater from(android.content.Context c)
+public View inflate(int r, ViewGroup root, boolean a)
+end
+package android.os
+class public interface IBinder
+end
+package android.view.inputmethod
+class public class EditorInfo
+public static final int IME_ACTION_DONE = 6;
+end
+class public final class InputMethodManager
+public boolean hideSoftInputFromWindow(android.os.IBinder t, int f)
+public boolean showSoftInput(android.view.View v, int f)
+public static final int SHOW_IMPLICIT = 1;
+end
+package android.widget
+class public class TextView extends android.view.View
+public TextView(android.content.Context c) { super(c); }
+public void setText(CharSequence t)
+public CharSequence getText()
+public void setTypeface(android.graphics.Typeface t)
+public void setTextSize(float s)
+public void setTextColor(int c)
+public void setGravity(int g)
+public void setHint(CharSequence h)
+public void setSingleLine(boolean s)
+public void setInputType(int t)
+public void setCursorVisible(boolean v)
+public void setTextIsSelectable(boolean s)
+public void setError(CharSequence e)
+public void addTextChangedListener(android.text.TextWatcher w)
+public void setOnEditorActionListener(OnEditorActionListener l)
+end
+class public static interface TextView.OnEditorActionListener
+boolean onEditorAction(TextView v, int id, android.view.KeyEvent e);
+end
+class public class EditText extends TextView
+public EditText(android.content.Context c) { super(c); }
+public android.text.Editable getText()
+public void setSelection(int i)
+end
+class public class Button extends TextView
+public Button(android.content.Context c) { super(c); }
+end
+class public abstract class CompoundButton extends Button
+public CompoundButton(android.content.Context c) { super(c); }
+public void setChecked(boolean c)
+public void setOnCheckedChangeListener(OnCheckedChangeListener l)
+end
+class public static interface CompoundButton.OnCheckedChangeListener
+void onCheckedChanged(CompoundButton b, boolean c);
+end
+class public class Switch extends CompoundButton
+public Switch(android.content.Context c) { super(c); }
+end
+class public class LinearLayout extends android.view.ViewGroup
+public static final int VERTICAL = 1;
+public static final int HORIZONTAL = 0;
+public LinearLayout(android.content.Context c) { super(c); }
+public void setOrientation(int o)
+public void setGravity(int g)
+end
+class public static class LinearLayout.LayoutParams extends android.view.ViewGroup.MarginLayoutParams
+public LayoutParams(int w, int h, float weight) {}
+public LayoutParams(int w, int h) {}
+end
+class public class Toast
+public static final int LENGTH_LONG = 1;
+public static final int LENGTH_SHORT = 0;
+public static Toast makeText(android.content.Context c, CharSequence t, int d)
+public void show()
+end
+class public abstract class AdapterView<T extends Adapter> extends android.view.ViewGroup
+public AdapterView(android.content.Context c) { super(c); }
+public void setOnItemClickListener(OnItemClickListener l)
+public void setOnItemSelectedListener(OnItemSelectedListener l)
+public int getSelectedItemPosition()
+public void setSelection(int p)
+end
+class public static interface AdapterView.OnItemClickListener
+void onItemClick(AdapterView<?> p, android.view.View v, int pos, long id);
+end
+class public static interface AdapterView.OnItemSelectedListener
+void onItemSelected(AdapterView<?> p, android.view.View v, int pos, long id);
+void onNothingSelected(AdapterView<?> p);
+end
+class public interface Adapter
+end
+class public interface ListAdapter extends Adapter
+end
+class public interface SpinnerAdapter extends Adapter
+end
+class public abstract class BaseAdapter implements ListAdapter, SpinnerAdapter
+public void notifyDataSetChanged()
+public abstract int getCount();
+public abstract Object getItem(int p);
+public abstract long getItemId(int p);
+public abstract android.view.View getView(int p, android.view.View c, android.view.ViewGroup g);
+end
+class public class ArrayAdapter<T> extends BaseAdapter
+public ArrayAdapter(android.content.Context c, int r, java.util.List<T> o) {}
+public void setDropDownViewResource(int r)
+public int getCount()
+public T getItem(int p)
+public long getItemId(int p)
+public android.view.View getView(int p, android.view.View c, android.view.ViewGroup g)
+end
+class public class GridView extends AbsListView
+public GridView(android.content.Context c) { super(c); }
+public void setAdapter(ListAdapter a)
+public void setNumColumns(int n)
+end
+class public class Spinner extends AdapterView<SpinnerAdapter>
+public Spinner(android.content.Context c) { super(c); }
+public void setAdapter(SpinnerAdapter a)
+public void setSelection(int p, boolean a)
+end
+class public class ProgressBar extends android.view.View
+public ProgressBar(android.content.Context c) { super(c); }
+public void setProgress(int p)
+end
+class public class SeekBar extends ProgressBar
+public SeekBar(android.content.Context c) { super(c); }
+public void setOnSeekBarChangeListener(OnSeekBarChangeListener l)
+end
+class public static interface SeekBar.OnSeekBarChangeListener
+void onProgressChanged(SeekBar s, int p, boolean f);
+void onStartTrackingTouch(SeekBar s);
+void onStopTrackingTouch(SeekBar s);
+end
+package org.json
+class public class JSONException extends Exception
+end
+class public class JSONObject
+public JSONObject() {}
+public JSONObject(String s) throws JSONException {}
+public JSONObject put(String k, Object v) throws JSONException
+public JSONObject put(String k, int v) throws JSONException
+public JSONObject put(String k, long v) throws JSONException
+public String optString(String k)
+public String optString(String k, String d)
+public int optInt(String k, int d)
+public long optLong(String k)
+public long optLong(String k, long d)
+public JSONArray optJSONArray(String k)
+end
+class public class JSONArray
+public int optInt(int i, int d)
+public String optString(int i)
+public JSONArray() {}
+public JSONArray put(Object o)
+public JSONArray put(int v)
+public int length()
+public JSONObject optJSONObject(int i)
+public int optInt(int i)
+end
+package android
+class public final class R
+end
+class public static final class R.layout
+public static final int simple_spinner_item = 0;
+public static final int simple_spinner_dropdown_item = 0;
+end
+class public static final class R.id
+public static final int content = 0;
+end
+
+package android.speech.tts
+class public static class TextToSpeech.Engine
+public static final String KEY_FEATURE_NOT_INSTALLED = "notInstalled";
+end
+class public class Voice
+public String getName()
+public java.util.Locale getLocale()
+public boolean isNetworkConnectionRequired()
+public java.util.Set<String> getFeatures()
+public int getQuality()
+public int getLatency()
+end
+package android.text
+class public class SpannableStringBuilder implements Editable, Spanned
+public SpannableStringBuilder() {}
+public SpannableStringBuilder append(CharSequence t)
+public SpannableStringBuilder append(char c)
+public void setSpan(Object w, int s, int e, int f)
+public int length()
+public char charAt(int i)
+public CharSequence subSequence(int a, int b)
+end
+class public interface Spanned extends CharSequence
+int SPAN_EXCLUSIVE_EXCLUSIVE = 33;
+end
+package android.text.style
+class public class StyleSpan
+public StyleSpan(int s) {}
+end
+class public class ForegroundColorSpan
+public ForegroundColorSpan(int c) {}
+end
+package android.widget
+class public class ScrollView extends android.widget.FrameLayout
+public ScrollView(android.content.Context c) { super(c); }
+public boolean fullScroll(int d)
+end
+class public class FrameLayout extends android.view.ViewGroup
+public FrameLayout(android.content.Context c) { super(c); }
+end
+
+package android.graphics
+class public enum Path.Direction
+CW;
+end
+
+package android.widget
+class public abstract class AbsListView extends AdapterView<ListAdapter>
+public AbsListView(android.content.Context c) { super(c); }
+end
+
+package android.media
+class public class AudioTrack
+public static final int MODE_STATIC = 0;
+public AudioTrack(int st, int rate, int ch, int enc, int size, int mode) {}
+public int write(short[] d, int o, int n)
+public void play()
+public void stop()
+public void release()
+end
+class public class AudioFormat
+public static final int CHANNEL_OUT_MONO = 4;
+public static final int ENCODING_PCM_16BIT = 2;
+end
+class public class AudioManager
+public static final int STREAM_MUSIC = 3;
+end
+
+package android.app
+class public class Application extends android.content.ContextWrapper
+public void onCreate()
+end
+package android.content
+class public class ClipboardManager
+public void setPrimaryClip(ClipData c)
+end
+class public class ClipData
+public static ClipData newPlainText(CharSequence l, CharSequence t)
+end
+package android.content.pm
+class public class PackageManager
+public PackageInfo getPackageInfo(String p, int f) throws Exception
+end
+class public class PackageInfo
+public String versionName;
+end
