@@ -15,6 +15,15 @@ android {
         versionName = "1.11.0"
     }
 
+    signingConfigs {
+        getByName("debug") {
+            // CI: use the project's signing key (decoded from a GitHub secret) instead of an
+            // auto-generated debug key, so updates can be installed over existing installs.
+            // Locally the default ~/.android/debug.keystore is used.
+            System.getenv("WICHTEL_KEYSTORE")?.let { storeFile = file(it) }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

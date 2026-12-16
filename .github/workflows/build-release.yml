@@ -7,6 +7,8 @@
 # Signing: the APK must always be signed with the SAME key, otherwise installed apps cannot
 #          update themselves. The key is the debug keystore of the developer PC, stored as
 #          repository secret SIGNING_KEYSTORE_B64 (base64). See tools/keystore-secret.bat.
+#          The certificate fingerprint is checked against EXPECTED_CERT_SHA256 (public value).
+#          An existing release whose APK has a different certificate is replaced automatically.
 name: Build & Release
 
 on:
@@ -23,6 +25,10 @@ on:
 
 permissions:
   contents: write
+
+env:
+  # SHA-256 of the signing certificate used for all releases (public, not a secret)
+  EXPECTED_CERT_SHA256: b867766afa26a6b288f6d1a74329a3df2e4b11e1c0b13db178bbe011c2f42776
 
 concurrency:
   group: build-release
@@ -44,15 +50,26 @@ jobs:
           echo "tag=v$name" >> "$GITHUB_OUTPUT"
           echo "Version $name (code $code)"
 
-      - name: Release already exists?
+      - name: Release already exists (with the right signature)?
         id: exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+          tag="${{ steps.ver.outputs.tag }}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Release exists: keep it only if its APK carries the expected certificate
+          rm -rf /tmp/old && mkdir -p /tmp/old
+          gh release download "$tag" -p "*.apk" -D /tmp/old || true
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          fp=$("$bt/apksigner" verify --print-certs /tmp/old/*.apk 2>/dev/null | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          if [ "$fp" = "$EXPECTED_CERT_SHA256" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release ${{ steps.ver.outputs.tag }} exists – increase versionName/versionCode to publish a new one."
+            echo "::notice::Release $tag exists – increase versionName/versionCode to publish a new one."
           else
+            echo "::warning::Release $tag has wrong certificate ($fp) – deleting and rebuilding."
+            gh release delete "$tag" --yes --cleanup-tag
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -65,9 +82,16 @@ jobs:
             echo "::error::Secret SIGNING_KEYSTORE_B64 is missing. Run tools/keystore-secret.bat on the developer PC and add the secret (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-          mkdir -p ~/.android
-          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-          # Debug builds are signed automatically with ~/.android/debug.keystore
+          ks="$RUNNER_TEMP/wichtel.keystore"
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$ks"
+          fp=$(keytool -list -v -keystore "$ks" -storepass android -alias androiddebugkey \
+               | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          if [ "$fp" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Keystore in SIGNING_KEYSTORE_B64 has certificate $fp, expected $EXPECTED_CERT_SHA256."
+            exit 1
+          fi
+          echo "WICHTEL_KEYSTORE=$ks" >> "$GITHUB_ENV"
+          echo "Signing key OK"
 
       - uses: actions/setup-java@v5
         if: steps.exists.outputs.skip == 'false'
@@ -88,7 +112,13 @@ jobs:
         if: steps.exists.outputs.skip == 'false'
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify --print-certs "out/WichtelWuerfel_${{ steps.ver.outputs.tag }}.apk" | head -5
+          out=$("$bt/apksigner" verify --print-certs "out/WichtelWuerfel_${{ steps.ver.outputs.tag }}.apk")
+          echo "$out" | head -5
+          fp=$(echo "$out" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          if [ "$fp" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK signed with $fp instead of $EXPECTED_CERT_SHA256 – not publishing."
+            exit 1
+          fi
 
       - name: Publish release
         if: steps.exists.outputs.skip == 'false'
