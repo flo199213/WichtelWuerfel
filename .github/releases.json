@@ -1,0 +1,68 @@
+[
+  {
+    "tag": "v1.0.0",
+    "sha": "835dbad18890b138b14bd4cf0cd4de008f59fdba",
+    "apk": "builds/WichtelWuerfel_v1.0.0.apk",
+    "title": "v1.0.0 – Erste Version"
+  },
+  {
+    "tag": "v1.1.0",
+    "sha": "6f07aaa9917a2cf3401755b1f0ff1ff3eb5eb3d8",
+    "apk": "builds/WichtelWuerfel_v1.1.0.apk",
+    "title": "v1.1.0 – Geschenke-Pool, Log & Stimmen"
+  },
+  {
+    "tag": "v1.2.0",
+    "sha": "3906c60d44d6f4438c5d3750fcddd86115f832cc",
+    "apk": "builds/WichtelWuerfel_v1.2.0.apk",
+    "title": "v1.2.0 – Verteilrunde"
+  },
+  {
+    "tag": "v1.3.0",
+    "sha": "bf84ed37e890dbcf62689a431b5e88c322722089",
+    "apk": "builds/WichtelWuerfel_v1.3.0.apk",
+    "title": "v1.3.0 – Nachbartausch & Debug"
+  },
+  {
+    "tag": "v1.4.0",
+    "sha": "76fb31181d19102aa076cee43127bd0ef25a4690",
+    "apk": "builds/WichtelWuerfel_v1.4.0.apk",
+    "title": "v1.4.0 – Hervorhebung & Spielzeit"
+  },
+  {
+    "tag": "v1.5.0",
+    "sha": "84271b845f325a3d5ef33dc20e7a30811cf7f920",
+    "apk": "builds/WichtelWuerfel_v1.5.0.apk",
+    "title": "v1.5.0 – Feinschliff"
+  },
+  {
+    "tag": "v1.6.0",
+    "sha": "4fb0149360376011d09a23cfa8f4d9b98659b908",
+    "apk": "builds/WichtelWuerfel_v1.6.0.apk",
+    "title": "v1.6.0 – Melodien"
+  },
+  {
+    "tag": "v1.7.0",
+    "sha": "ccf5cf508979e5bb97a9178ccec4535eb2bbfd10",
+    "apk": "builds/WichtelWuerfel_v1.7.0.apk",
+    "title": "v1.7.0 – Einstellungsseite"
+  },
+  {
+    "tag": "v1.8.0",
+    "sha": "5c0a9daf066e5e58c2d0a37995096c7791060005",
+    "apk": "builds/WichtelWuerfel_v1.8.0.apk",
+    "title": "v1.8.0 – Soundeffekte & Garantie-6"
+  },
+  {
+    "tag": "v1.9.0",
+    "sha": "a6972d43e5b8f982c56448fe7e18d815d5651032",
+    "apk": "builds/WichtelWuerfel_v1.9.0.apk",
+    "title": "v1.9.0 – Letztes Ergebnis & Spielende"
+  },
+  {
+    "tag": "v1.10.0",
+    "sha": "124e1fee721845d1520b089c237e950b25de3b2e",
+    "apk": "builds/WichtelWuerfel_v1.10.0.apk",
+    "title": "v1.10.0 – Absturz-Fix OPPO"
+  }
+]

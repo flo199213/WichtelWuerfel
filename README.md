@@ -58,7 +58,9 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 │       ├── java/de/wichtelwuerfel/app/   gesamter Quellcode (siehe Kapitel 6)
 │       └── res/                      Layouts, Vektor-Icons, Shapes, Mipmaps (App-Icon), Strings (deutsch), Themes
 ├── design/                           Quell-SVGs des App-Icons (Wichtel im GTA-VI-/Vice-City-Stil)
+├── builds/                           alle bisher gebauten APKs, benannt nach Version (Quelle der Release-Assets)
 ├── docs/                             Erklärvideo (+ Quellcode), Sounds, Anleitungen
+├── .github/                          releases.json + release-notes/ + workflows/releases.yml (legt Releases an)
 ├── tools/
 │   ├── stubcheck/                    Kompilier-Check ohne Android SDK (Android-Stubs + R.java-Generator)
 │   └── sim/                          Simulationen der Spiellogik (tausende Zufallsspiele)
@@ -69,7 +71,7 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 └── absturz-log.bat                   liest Absturzbericht + Logcat per adb vom Handy
 ```
 
-Nicht im Repo (per `.gitignore`): `local.properties` (SDK-Pfad), `*.apk`, Build-Ordner, `absturz-log.txt` (enthält Gerätedaten).
+Nicht im Repo (per `.gitignore`): `local.properties` (SDK-Pfad), APKs außerhalb von `builds/`, Build-Ordner, `absturz-log.txt` (enthält Gerätedaten).
 
 ---
 
@@ -351,6 +353,16 @@ Jede Version ist ein Git-Tag mit GitHub-Release, an dem die damals gebaute APK h
 | v1.8.0 | _9 | Soundeffekte für die 6 (Klingeln / Ringglocke), **Garantie-6** |
 | v1.9.0 | _10 | Letztes Ergebnis unter den Kacheln, neuer Ablauf am Spielende |
 | v1.10.0 | _Latest | Absturzbericht + `absturz-log.bat`, **Fix Absturz auf ColorOS 15 (OPPO)** |
+
+**So entstehen die Releases:**
+- Der Workflow `.github/workflows/releases.yml` läuft bei jedem Push, der `.github/releases.json`, `.github/release-notes/` oder `builds/` ändert. Manuell geht es unter Actions → „Releases“ → Run workflow.
+- Er legt für jeden Eintrag in `releases.json` das Tag am angegebenen Commit an, erstellt bzw. aktualisiert das Release, hängt die APK aus `builds/` an und markiert den letzten Eintrag als „Latest“.
+- **Neue Version veröffentlichen:**
+  1. `versionCode`/`versionName` erhöhen, committen.
+  2. Mit `build.bat` bauen.
+  3. APK als `builds/WichtelWuerfel_vX.Y.Z.apk` ablegen.
+  4. `.github/release-notes/vX.Y.Z.md` schreiben.
+  5. Eintrag mit Commit-SHA am Ende von `releases.json` anhängen und pushen.
 
 Hinweis: Bis einschließlich v1.10.0 meldet die App selbst `versionName 1.0` / `versionCode 1`. Ab dem Stand nach v1.10.0 steht in `app/build.gradle.kts` `versionCode 11` / `versionName "1.10.0"`. **Bei jeder neuen Version beide erhöhen**, dann Tag und Release anlegen.
 

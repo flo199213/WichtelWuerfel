@@ -1,0 +1,43 @@
+# Creates/updates one GitHub release per entry in .github/releases.json:
+# tag at the given commit, APK from builds/ as asset, notes from .github/release-notes/<tag>.md.
+# Runs on push when one of these files changes, or manually (Actions tab → "Releases" → Run workflow).
+name: Releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/releases.json"
+      - ".github/release-notes/**"
+      - "builds/**"
+      - ".github/workflows/releases.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or update releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          last=$(jq -r '.[-1].tag' .github/releases.json)
+          jq -c '.[]' .github/releases.json | while read -r e; do
+            tag=$(echo "$e" | jq -r .tag); sha=$(echo "$e" | jq -r .sha)
+            apk=$(echo "$e" | jq -r .apk); title=$(echo "$e" | jq -r .title)
+            notes=".github/release-notes/$tag.md"
+            latest=false; [ "$tag" = "$last" ] && latest=true
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Update $tag"
+              gh release edit "$tag" --title "$title" --notes-file "$notes" --latest=$latest
+              gh release upload "$tag" "$apk" --clobber
+            else
+              echo "Create $tag at $sha"
+              gh release create "$tag" "$apk" --target "$sha" --title "$title" --notes-file "$notes" --latest=$latest
+            fi
+          done
