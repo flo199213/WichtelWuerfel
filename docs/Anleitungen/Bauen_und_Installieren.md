@@ -1,6 +1,11 @@
-# Bauen & Installieren (Windows, ohne Android Studio)
+# Bauen & Installieren
 
-## Bauen
+## Automatisch (empfohlen)
+- Version in `app/build.gradle.kts` erhöhen (`versionCode` +1, `versionName`), optional `.github/release-notes/vX.Y.Z.md` schreiben, pushen.
+- GitHub Actions baut die APK, signiert sie und veröffentlicht das Release. Installierte Apps bieten das Update beim nächsten Start an.
+- Einmalig vorher: `tools/keystore-secret.bat` auf dem PC ausführen und das Secret `SIGNING_KEYSTORE_B64` in GitHub anlegen. Dabei wird derselbe Schlüssel verwendet wie bei den lokalen Builds.
+
+## Lokal bauen (Windows, ohne Android Studio, optional)
 1. `build.bat` im Projektordner doppelklicken.
 2. Beim ersten Mal werden automatisch geladen (Internet nötig, etwa 600 MB):
    - Java 17 → `%LOCALAPPDATA%\WichtelBuild\jdk17`
@@ -16,15 +21,7 @@
 
 ## Updates
 - Die App prüft beim Start (nur mit Internet), ob es auf GitHub ein neueres Release gibt, und bietet das Update an. Abschaltbar unter Optionen → Updates.
-- Updates funktionieren nur, wenn alle Versionen auf **demselben PC** gebaut wurden (gleicher Debug-Schlüssel `%USERPROFILE%\.android\debug.keystore`). **Diese Datei sichern!**
-
-## Neue Version veröffentlichen
-1. `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, committen und pushen.
-2. `build.bat` ausführen.
-3. `WichtelWuerfel.apk` als `builds/WichtelWuerfel_vX.Y.Z.apk` ablegen.
-4. `.github/release-notes/vX.Y.Z.md` schreiben.
-5. In `.github/releases.json` einen Eintrag mit Tag, Commit-SHA, APK-Pfad und Titel **am Ende** anhängen.
-6. Committen und pushen. Der Workflow legt Tag und Release an und markiert es als „Latest“; ab dann bieten installierte Apps das Update an.
+- Updates funktionieren nur mit **demselben Signierschlüssel**: `%USERPROFILE%\.android\debug.keystore` bzw. das gleichnamige GitHub-Secret. **Diese Datei sichern!**
 
 ## USB-Debugging einschalten (Beispiel OPPO/ColorOS)
 1. Einstellungen → Über das Telefon → 7× auf die Versionsnummer tippen

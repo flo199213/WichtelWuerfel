@@ -1,0 +1,112 @@
+# Builds the APK on GitHub and publishes it as a release – no local build needed.
+#
+# Trigger: push to main that changes app/build.gradle.kts (= version bump) or app sources,
+#          or manually (Actions tab → "Build & Release" → Run workflow).
+# Version: tag = "v" + versionName from app/build.gradle.kts. If that release already exists,
+#          nothing is published (bump versionCode/versionName to release a new version).
+# Signing: the APK must always be signed with the SAME key, otherwise installed apps cannot
+#          update themselves. The key is the debug keystore of the developer PC, stored as
+#          repository secret SIGNING_KEYSTORE_B64 (base64). See tools/keystore-secret.bat.
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/**"
+      - ".github/release-notes/**"
+      - ".github/workflows/build-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: ver
+        run: |
+          name=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          code=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "tag=v$name" >> "$GITHUB_OUTPUT"
+          echo "Version $name (code $code)"
+
+      - name: Release already exists?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release ${{ steps.ver.outputs.tag }} exists – increase versionName/versionCode to publish a new one."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install signing key
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret SIGNING_KEYSTORE_B64 is missing. Run tools/keystore-secret.bat on the developer PC and add the secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          # Debug builds are signed automatically with ~/.android/debug.keystore
+
+      - uses: actions/setup-java@v4
+        if: steps.exists.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build APK
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          chmod +x gradlew
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk "out/WichtelWuerfel_${{ steps.ver.outputs.tag }}.apk"
+
+      - name: Verify signature
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs "out/WichtelWuerfel_${{ steps.ver.outputs.tag }}.apk" | head -5
+
+      - name: Publish release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.ver.outputs.tag }}"
+          notes=".github/release-notes/$tag.md"
+          if [ ! -f "$notes" ]; then
+            printf "## Wichtel Würfel %s\n\nAutomatisch gebaut aus Commit %s.\n" "$tag" "${GITHUB_SHA::7}" > /tmp/notes.md
+            notes=/tmp/notes.md
+          fi
+          gh release create "$tag" "out/WichtelWuerfel_$tag.apk" --target "$GITHUB_SHA" \
+            --title "$(head -1 "$notes" | sed 's/^#* *//; s/^Wichtel Würfel //')" --notes-file "$notes" --latest
+
+      - name: Upload APK as build artifact
+        if: steps.exists.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WichtelWuerfel_${{ steps.ver.outputs.tag }}
+          path: out/*.apk

@@ -38,7 +38,8 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 | Ziel | Vorgehen |
 |---|---|
 | App installieren | Neueste APK aus den [GitHub-Releases](../../releases) aufs Handy laden und öffnen („Unbekannte Quellen“ erlauben). Danach aktualisiert sich die App selbst (Abfrage beim Start) |
-| Selbst bauen (Windows) | `build.bat` doppelklicken → `WichtelWuerfel.apk` liegt im Projektordner |
+| Neue Version veröffentlichen | `versionName`/`versionCode` in `app/build.gradle.kts` erhöhen, optional `.github/release-notes/vX.Y.Z.md`, pushen → **GitHub Actions baut und veröffentlicht automatisch** |
+| Lokal bauen (Windows, optional) | `build.bat` doppelklicken → `WichtelWuerfel.apk` liegt im Projektordner |
 | Absturz analysieren | `absturz-log.bat` (Handy per USB, USB-Debugging an) oder Absturzbericht in der App |
 | Code prüfen ohne SDK | `tools/stubcheck/check.sh` und `tools/sim/run.sh` (Linux/macOS/WSL, JDK 11+, Python 3) |
 | So funktioniert's (Video) | `docs/Erklaervideo/Wichtel_Wuerfel_Erklaervideo.mp4` |
@@ -60,7 +61,7 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 ├── design/                           Quell-SVGs des App-Icons (Wichtel im GTA-VI-/Vice-City-Stil)
 ├── builds/                           alle bisher gebauten APKs, benannt nach Version (Quelle der Release-Assets)
 ├── docs/                             Erklärvideo (+ Quellcode), Sounds, Anleitungen
-├── .github/                          releases.json + release-notes/ + workflows/releases.yml (legt Releases an)
+├── .github/                          workflows/build-release.yml (baut + veröffentlicht), workflows/releases.yml (Archiv v1.0–v1.10), release-notes/
 ├── tools/
 │   ├── stubcheck/                    Kompilier-Check ohne Android SDK (Android-Stubs + R.java-Generator)
 │   └── sim/                          Simulationen der Spiellogik (tausende Zufallsspiele)
@@ -322,7 +323,7 @@ Die APKs sind **Debug-signiert** (Debug-Keystore des bauenden PCs). APKs von ver
 
 **Selbst-Update – wichtig:**
 - Ein Update lässt sich nur über eine bestehende Installation legen, wenn beide APKs mit **demselben Schlüssel** signiert sind. Die APKs sind mit dem Debug-Keystore des bauenden PCs signiert (`%USERPROFILE%\.android\debug.keystore`).
-- **Alle Releases deshalb immer auf demselben PC bauen und diese Datei sichern.** Geht sie verloren, müssen alle Nutzer einmal deinstallieren und neu installieren; die App meldet das beim Update.
+- Derselbe Schlüssel liegt als Secret `SIGNING_KEYSTORE_B64` in GitHub. CI-Builds sind dadurch kompatibel zu lokal gebauten APKs. **Die Datei trotzdem sichern.** Geht der Schlüssel verloren, müssen alle Nutzer einmal deinstallieren und neu installieren; die App meldet das beim Update.
 - Die Update-Prüfung funktioniert nur, solange das Repo **öffentlich** ist. Bei einem privaten Repo antwortet die GitHub-API mit 404, und die App bleibt still.
 - Die App fragt immer `releases/latest` ab. Das neueste Release muss also als „Latest“ markiert sein; der Workflow macht das mit dem letzten Eintrag in `releases.json`.
 
@@ -366,17 +367,20 @@ Jede Version ist ein Git-Tag mit GitHub-Release, an dem die damals gebaute APK h
 | v1.8.0 | _9 | Soundeffekte für die 6 (Klingeln / Ringglocke), **Garantie-6** |
 | v1.9.0 | _10 | Letztes Ergebnis unter den Kacheln, neuer Ablauf am Spielende |
 | v1.10.0 | _Latest | Absturzbericht + `absturz-log.bat`, **Fix Absturz auf ColorOS 15 (OPPO)** |
-| v1.11.0 | (noch zu bauen) | **Selbst-Update** aus GitHub-Releases, **geheime Farbwahl** durch verdecktes Ziehen (alle Farben immer sichtbar) |
+| v1.11.0 | erstes CI-Build | **Selbst-Update** aus GitHub-Releases, **geheime Farbwahl** durch verdecktes Ziehen (alle Farben immer sichtbar) |
 
-**So entstehen die Releases:**
-- Der Workflow `.github/workflows/releases.yml` läuft bei jedem Push, der `.github/releases.json`, `.github/release-notes/` oder `builds/` ändert. Manuell geht es unter Actions → „Releases“ → Run workflow.
-- Er legt für jeden Eintrag in `releases.json` das Tag am angegebenen Commit an, erstellt bzw. aktualisiert das Release, hängt die APK aus `builds/` an und markiert den letzten Eintrag als „Latest“.
+**So entstehen die Releases (ab v1.11.0 vollautomatisch):**
+- `.github/workflows/build-release.yml` läuft bei jedem Push auf `main`, der `app/`, die Gradle-Dateien oder `.github/release-notes/` ändert. Manuell: Actions → „Build & Release“ → Run workflow.
+- Ablauf: Version aus `app/build.gradle.kts` lesen → Tag `v<versionName>`. **Gibt es das Release schon, passiert nichts.** Sonst:
+  1. Signierschlüssel aus dem Secret installieren.
+  2. `./gradlew assembleDebug` (JDK 17, Android SDK des Runners) und Signatur prüfen.
+  3. Release mit APK `WichtelWuerfel_vX.Y.Z.apk` und Notiz `.github/release-notes/vX.Y.Z.md` (falls vorhanden) als **Latest** veröffentlichen.
 - **Neue Version veröffentlichen:**
-  1. `versionCode`/`versionName` erhöhen, committen.
-  2. Mit `build.bat` bauen.
-  3. APK als `builds/WichtelWuerfel_vX.Y.Z.apk` ablegen.
-  4. `.github/release-notes/vX.Y.Z.md` schreiben.
-  5. Eintrag mit Commit-SHA am Ende von `releases.json` anhängen und pushen.
+  1. `versionCode` +1 und `versionName` erhöhen.
+  2. Optional `.github/release-notes/vX.Y.Z.md` schreiben; die erste Zeile wird Release-Titel.
+  3. Committen und pushen.
+- **Signierschlüssel:** Repository-Secret `SIGNING_KEYSTORE_B64` = Base64 der `debug.keystore` des Entwickler-PCs (Standard-Passwort `android`). Einmalig per `tools/keystore-secret.bat` einrichten. Ohne Secret bricht der Build mit Fehlermeldung ab, damit nie eine APK mit fremdem Schlüssel erscheint.
+- `.github/workflows/releases.yml` + `releases.json` + `builds/` sind nur das **Archiv** der Versionen v1.0.0–v1.10.0, die damals lokal gebaut wurden.
 
 Hinweis: Bis einschließlich v1.10.0 meldet die App selbst `versionName 1.0` / `versionCode 1`. Ab dem Stand nach v1.10.0 steht in `app/build.gradle.kts` `versionCode 11` / `versionName "1.10.0"`. **Bei jeder neuen Version beide erhöhen**, dann Tag und Release anlegen.
 

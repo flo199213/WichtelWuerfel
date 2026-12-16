@@ -1,16 +1,14 @@
-# Creates/updates one GitHub release per entry in .github/releases.json:
-# tag at the given commit, APK from builds/ as asset, notes from .github/release-notes/<tag>.md.
-# Runs on push when one of these files changes, or manually (Actions tab → "Releases" → Run workflow).
-name: Releases
+# ARCHIVE ONLY: (re)publishes the historic releases v1.0.0–v1.10.0 listed in .github/releases.json
+# with the APKs from builds/. New versions are built and released by build-release.yml.
+# Never marks a release as "Latest" (that is done by build-release.yml).
+name: Releases (Archiv)
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/releases.json"
-      - ".github/release-notes/**"
       - "builds/**"
-      - ".github/workflows/releases.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,12 +24,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          last=$(jq -r '.[-1].tag' .github/releases.json)
           jq -c '.[]' .github/releases.json | while read -r e; do
             tag=$(echo "$e" | jq -r .tag); sha=$(echo "$e" | jq -r .sha)
             apk=$(echo "$e" | jq -r .apk); title=$(echo "$e" | jq -r .title)
             notes=".github/release-notes/$tag.md"
-            latest=false; [ "$tag" = "$last" ] && latest=true
+            latest=false
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "Update $tag"
               gh release edit "$tag" --title "$title" --notes-file "$notes" --latest=$latest
