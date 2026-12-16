@@ -255,6 +255,14 @@ public final class Store {
     public String voiceName(boolean female) { return prefs.getString(female ? "voiceF" : "voiceM", ""); }
     public void setVoiceName(boolean female, String name) { prefs.edit().putString(female ? "voiceF" : "voiceM", name).apply(); }
 
+    /** Check GitHub for a newer app version on start. */
+    public boolean updateCheckOn() { return prefs.getBoolean("updateCheck", true); }
+    public void setUpdateCheckOn(boolean v) { prefs.edit().putBoolean("updateCheck", v).apply(); }
+
+    /** Release tag the user chose to skip ("Überspringen"). */
+    public String skippedUpdate() { return prefs.getString("skipUpdate", ""); }
+    public void setSkippedUpdate(String tag) { prefs.edit().putString("skipUpdate", tag).apply(); }
+
     /** Debug-Anzeige der Würfel-Wahrscheinlichkeiten im Spiel (nur per Admin-Passwort schaltbar). */
     public boolean debugOn() { return prefs.getBoolean("debug", false); }
     public void setDebugOn(boolean v) { prefs.edit().putBoolean("debug", v).apply(); }

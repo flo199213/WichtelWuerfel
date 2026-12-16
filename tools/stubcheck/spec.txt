@@ -11,6 +11,7 @@ public abstract Context getApplicationContext();
 public abstract android.content.res.Resources getResources();
 public abstract android.content.res.AssetManager getAssets();
 public abstract java.io.File getFilesDir();
+public abstract java.io.File getCacheDir();
 public abstract SharedPreferences getSharedPreferences(String n, int m);
 public abstract Object getSystemService(String n);
 public abstract void startActivity(Intent i);
@@ -42,6 +43,12 @@ public Intent setType(String t)
 public static Intent createChooser(Intent i, CharSequence t)
 public Intent putExtra(String n, String v)
 public String getStringExtra(String n)
+public int getIntExtra(String n, int d)
+public <T> T getParcelableExtra(String n)
+public Intent addFlags(int f)
+public static final String EXTRA_INTENT = "";
+public static final int FLAG_ACTIVITY_NEW_TASK = 268435456;
+public Intent(String a, android.net.Uri u) {}
 public boolean getBooleanExtra(String n, boolean d)
 public Intent putExtra(String n, boolean v)
 end
@@ -123,6 +130,7 @@ public <T extends android.view.View> T findViewById(int id)
 public android.view.Window getWindow()
 public void finish()
 public boolean isFinishing()
+public boolean isDestroyed()
 public void recreate()
 public android.content.Intent getIntent()
 end
@@ -135,12 +143,15 @@ public Builder setMessage(CharSequence t)
 public Builder setView(android.view.View v)
 public Builder setPositiveButton(CharSequence t, android.content.DialogInterface.OnClickListener l)
 public Builder setNegativeButton(CharSequence t, android.content.DialogInterface.OnClickListener l)
+public Builder setNeutralButton(CharSequence t, android.content.DialogInterface.OnClickListener l)
+public Builder setCancelable(boolean c)
 public AlertDialog create()
 public AlertDialog show()
 end
 class public class Dialog
 public android.view.Window getWindow()
 public void show()
+public void dismiss()
 end
 package android.content
 class public class ContextWrapper extends Context
@@ -148,6 +159,7 @@ public Context getApplicationContext()
 public android.content.res.Resources getResources()
 public android.content.res.AssetManager getAssets()
 public java.io.File getFilesDir()
+public java.io.File getCacheDir()
 public SharedPreferences getSharedPreferences(String n, int m)
 public Object getSystemService(String n)
 public void startActivity(Intent i)
@@ -678,6 +690,8 @@ public void setSelection(int p, boolean a)
 end
 class public class ProgressBar extends android.view.View
 public ProgressBar(android.content.Context c) { super(c); }
+public ProgressBar(android.content.Context c, android.util.AttributeSet a, int s) { super(c); }
+public void setMax(int m)
 public void setProgress(int p)
 end
 class public class SeekBar extends ProgressBar
@@ -703,6 +717,7 @@ public String optString(String k, String d)
 public int optInt(String k, int d)
 public long optLong(String k)
 public long optLong(String k, long d)
+public JSONObject optJSONObject(String k)
 public JSONArray optJSONArray(String k)
 end
 class public class JSONArray
@@ -808,7 +823,59 @@ end
 package android.content.pm
 class public class PackageManager
 public PackageInfo getPackageInfo(String p, int f) throws Exception
+public boolean canRequestPackageInstalls()
+public PackageInstaller getPackageInstaller()
 end
 class public class PackageInfo
 public String versionName;
+end
+
+package android.content.pm
+class public class PackageInstaller
+public static final String EXTRA_STATUS = "";
+public static final String EXTRA_STATUS_MESSAGE = "";
+public static final int STATUS_PENDING_USER_ACTION = -1;
+public static final int STATUS_SUCCESS = 0;
+public static final int STATUS_FAILURE = 1;
+public static final int STATUS_FAILURE_ABORTED = 3;
+public static final int STATUS_FAILURE_CONFLICT = 5;
+public static final int STATUS_FAILURE_INCOMPATIBLE = 7;
+public int createSession(SessionParams p) throws java.io.IOException
+public Session openSession(int id) throws java.io.IOException
+end
+class public static class PackageInstaller.SessionParams
+public static final int MODE_FULL_INSTALL = 1;
+public SessionParams(int mode) {}
+public void setAppPackageName(String p)
+end
+class public static class PackageInstaller.Session implements java.io.Closeable
+public java.io.OutputStream openWrite(String n, long o, long l) throws java.io.IOException
+public void fsync(java.io.OutputStream o) throws java.io.IOException
+public void commit(android.content.IntentSender s)
+public void close()
+end
+package android.content
+class public class IntentSender
+end
+class public abstract class BroadcastReceiver
+public abstract void onReceive(Context c, Intent i);
+end
+package android.app
+class public final class PendingIntent
+public static final int FLAG_UPDATE_CURRENT = 134217728;
+public static final int FLAG_MUTABLE = 33554432;
+public static PendingIntent getBroadcast(android.content.Context c, int r, android.content.Intent i, int f)
+public android.content.IntentSender getIntentSender()
+end
+package android.net
+class public abstract class Uri
+public static Uri parse(String s)
+end
+package android.provider
+class public final class Settings
+public static final String ACTION_MANAGE_UNKNOWN_APP_SOURCES = "";
+end
+package android
+class public static final class R.attr
+public static final int progressBarStyleHorizontal = 0;
 end

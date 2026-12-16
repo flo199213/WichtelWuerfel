@@ -1,9 +1,12 @@
 # Wichtel Würfel – Spielanleitung für Mitspieler
 
 ## Vor dem Spiel
-1. Jeder klebt eine gedruckte **Farbkachel** (mit Nummer) auf sein Geschenk. Die Kacheln druckt man in der App über das **Drucker-Symbol** auf der Startseite (8 pro A4-Seite).
-2. Spieler werden in der **Sitzreihenfolge im Uhrzeigersinn** angelegt. Jeder tippt dabei **heimlich** die Farbe seines Geschenks an. Niemand schaut zu; die Farbe wird nie wieder angezeigt.
-3. Alle Geschenke kommen in die **Mitte (Pool)**, dann wird das Spiel gestartet.
+1. **Farbkacheln drucken:** Drucker-Symbol auf der Startseite, genau eine Kachel pro Spieler (8 pro A4-Seite, am besten dickes Papier).
+2. Kacheln ausschneiden, **umdrehen und mischen**. Jeder **zieht verdeckt** eine Kachel und klebt sie auf sein Geschenk.
+3. Spieler werden in der **Sitzreihenfolge im Uhrzeigersinn** angelegt. Jeder tippt dabei **heimlich** die Farbe seiner gezogenen Kachel an.
+   - Die App zeigt immer alle Farben, so kann niemand ablesen, was andere gewählt haben.
+   - Die Farbe wird nie wieder angezeigt.
+4. Alle Geschenke kommen in die **Mitte (Pool)**, dann wird das Spiel gestartet.
 
 ## Wenn du dran bist
 1. Oben steht, wer am Zug ist.

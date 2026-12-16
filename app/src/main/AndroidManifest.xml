@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Keine Internet-Berechtigung: die App funktioniert komplett offline. -->
+    <!-- Internet is ONLY used for the optional update check (GitHub releases).
+         The game itself works completely offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Self-update via PackageInstaller (user confirms every installation). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -61,6 +65,10 @@
 
         <activity
             android:name=".LogActivity"
+            android:exported="false" />
+
+        <receiver
+            android:name=".InstallReceiver"
             android:exported="false" />
 
         <activity

@@ -2,7 +2,7 @@
 
 Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an, wer dran ist, würfelt, liest das Ergebnis vor und merkt sich heimlich, welches Geschenk wem gehört. Damit sorgt sie dafür, dass am Ende **niemand sein eigenes Geschenk auspackt oder wieder mit nach Hause nimmt**.
 
-- Komplett **offline**, keine Internet-Berechtigung
+- Das Spiel läuft komplett **offline**; Internet wird nur für die **optionale Update-Prüfung** genutzt
 - **Keine Drittanbieter-Bibliotheken**, auch kein AndroidX: nur Android-Framework + Java
 - Läuft ab **Android 5.0 (API 21)** bis Android 16 (target/compile SDK 36)
 - Gebaut **ohne Android Studio** über `build.bat` (Windows)
@@ -37,7 +37,7 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 
 | Ziel | Vorgehen |
 |---|---|
-| App installieren | Neueste APK aus den [GitHub-Releases](../../releases) aufs Handy laden und öffnen („Unbekannte Quellen“ erlauben) |
+| App installieren | Neueste APK aus den [GitHub-Releases](../../releases) aufs Handy laden und öffnen („Unbekannte Quellen“ erlauben). Danach aktualisiert sich die App selbst (Abfrage beim Start) |
 | Selbst bauen (Windows) | `build.bat` doppelklicken → `WichtelWuerfel.apk` liegt im Projektordner |
 | Absturz analysieren | `absturz-log.bat` (Handy per USB, USB-Debugging an) oder Absturzbericht in der App |
 | Code prüfen ohne SDK | `tools/stubcheck/check.sh` und `tools/sim/run.sh` (Linux/macOS/WSL, JDK 11+, Python 3) |
@@ -53,7 +53,7 @@ Android-App, die das Würfeln bei einem **Wichtelspiel** übernimmt: Sie sagt an
 │   ├── build.gradle.kts              App-Modul (namespace de.wichtelwuerfel.app, minSdk 21, target/compile 36, Java 8)
 │   ├── proguard-rules.pro
 │   └── src/main/
-│       ├── AndroidManifest.xml       keine INTERNET-Permission; <queries> für TTS
+│       ├── AndroidManifest.xml       INTERNET (nur Update-Prüfung), REQUEST_INSTALL_PACKAGES (Selbst-Update), <queries> für TTS
 │       ├── assets/fonts/             Archivo Black, Comic Relief Bold, Anton, Poppins Medium/Bold (+ OFL-Lizenzen)
 │       ├── java/de/wichtelwuerfel/app/   gesamter Quellcode (siehe Kapitel 6)
 │       └── res/                      Layouts, Vektor-Icons, Shapes, Mipmaps (App-Icon), Strings (deutsch), Themes
@@ -84,7 +84,7 @@ Zusammenfassung der Vorgaben des Auftraggebers. Sie gelten weiter, solange nicht
 - Maximal kompatibel mit allen Android-Versionen und zukunftssicher.
 - Alle Seiten sind **statisch Vollbild und scrollen nicht**. Wird Inhalt zu groß, scrollt **der Inhalt selbst** (eine Liste in einer Karte) oder es gibt eine Unterseite.
 - Design: verspielt, freundlich, Flat-Cards mit weichen Schatten, geschwungene Bereiche, abgerundete Kacheln, verspielte Displayschriften, Vorschaukarten für Schriftarten, kompakte Icons, Haupt-Aktionsbuttons unten.
-- **Keine Drittanbieter-Bibliotheken, keine Internetkommunikation.**
+- **Keine Drittanbieter-Bibliotheken.** Für den Betrieb darf **keine Internetverbindung nötig** sein. Später ergänzt: eine *optionale* Update-Prüfung gegen die GitHub-Releases (v1.11.0), absturzsicher ohne Internet.
 - Bildschirm bleibt im laufenden Spiel wach. Der Zustand wird **nach jeder Aktion gespeichert**.
 
 **Spielprinzip:** Spieler werden in Sitzreihenfolge angelegt. Jeder wählt eine **geheime Farbe** seines Geschenks aus einer Liste gut unterscheidbarer Farben, jede mit einer Nummer in der Mitte. Diese Zuordnung darf im normalen Spielablauf **nie** sichtbar werden.
@@ -152,6 +152,9 @@ Die Logik steckt vollständig in `GameEngine.java` und ist ohne Android testbar 
 - Unter den Kacheln bleibt das **letzte Ergebnis in Kurzform** stehen (`Game.lastShort`).
 
 ### Geheimhaltung
+- **Farbwahl (ab v1.11.0):** Die Farbkacheln werden gedruckt (genau eine pro Spieler), ausgeschnitten, umgedreht und gemischt. Jeder **zieht verdeckt** eine, klebt sie auf sein Geschenk und tippt beim Anlegen deren Farbe an.
+  - Beim Anlegen werden **immer alle 24 Farben** gezeigt. Früher wurden vergebene Farben ausgeblendet; dadurch konnte schon der zweite Spieler erkennen, welche Farbe der erste hat.
+  - Wird eine bereits vergebene Farbe gewählt (nur bei einem Versehen möglich), erscheint ein Hinweis, der nicht verrät, wem sie gehört.
 - Besitzer sind nur im **Admin-Bereich** sichtbar: passwortgeschützt, verdeckt bis zum Antippen, `FLAG_SECURE` sperrt Screenshots.
 - Das **Log** ist ohne Passwort einsehbar. Es enthält daher nur, was am Tisch ohnehin sichtbar ist, **nie Besitzer** und **nie den Grund**, warum eine 6 ausgeschlossen war (der würde den Besitzer verraten).
 - Die **Debug-Anzeige** (Wahrscheinlichkeiten) kann Besitzer indirekt verraten („6: 0 %“). Sie ist deshalb nur per Admin-Passwort schaltbar.
@@ -163,11 +166,11 @@ Die Logik steckt vollständig in `GameEngine.java` und ist ohne Android testbar 
 | Activity | Layout | Inhalt |
 |---|---|---|
 | `MainActivity` | `activity_main.xml` | Kopf mit Wellenverlauf (`WaveDrawable`), Spielname (nur über Stift editierbar), Drucken/Zahnrad, überlappende Karte „Spieler hinzufügen“, Spielerliste (umbenennen, nach oben schieben, löschen – nur vor Spielstart), Start/Fortsetzen. Zeigt zuerst den Absturzbericht, falls einer vorliegt |
-| `AddPlayerActivity` | `activity_add_player.xml` | Name, Avatar (antippen = neu würfeln), geheime Farbwahl (vergebene Farben ausgeblendet) |
+| `AddPlayerActivity` | `activity_add_player.xml` | Name, Avatar (antippen = neu würfeln), geheime Farbwahl: **alle 24 Farben immer sichtbar** (verdeckt gezogene Kachel antippen) |
 | `GameActivity` | `activity_game.xml` | Spiel: Kopf (Spieler, Zug/Pool/ausgepackt, **Spielzeit**, Lautsprecher an/aus), Panels Turn / Swap+Pick / Result / End. Kacheln über `TileGrid` (füllt die Fläche dynamisch). Bildschirm bleibt wach (`FLAG_KEEP_SCREEN_ON`). Intro-Melodie + Ansage beim Start/Fortsetzen |
 | `PrintActivity` | `activity_print.xml` | Anzahl wählen, Vorschau, Druck über `TilePrintAdapter` (A4-PDF, 8 Kacheln/Seite, 2×4, mit Schnittlinien) |
 | `SettingsActivity` | `activity_settings.xml`, `item_game.xml` | Spieleliste, Karte antippen = laden, Name direkt editierbar, Icons Log / Löschen / Admin |
-| `OptionsActivity` | `activity_options.xml` | Anzeigedauer, Vorlesen an/aus + Tempo + Probe, Melodien/Soundeffekte an/aus + Anhören, Stimme (4 Varianten + Gerätestimmen), Würfelglück (Pool-6-Chance, Garantie-6, steigende Chance, Neulings-Bonus), Überschrift-Schrift (Vorschaukarten), Admin-Passwort, Debug-Schalter |
+| `OptionsActivity` | `activity_options.xml` | Anzeigedauer, Vorlesen an/aus + Tempo + Probe, Melodien/Soundeffekte an/aus + Anhören, Stimme (4 Varianten + Gerätestimmen), Würfelglück (Pool-6-Chance, Garantie-6, steigende Chance, Neulings-Bonus), Überschrift-Schrift (Vorschaukarten), Admin-Passwort, Debug-Schalter, **Updates** (beim Start prüfen an/aus, „Jetzt nach Updates suchen“, installierte Version) |
 | `AdminEditActivity` | `activity_admin_edit.xml`, `item_admin_gift.xml` | wer am Zug ist; pro Geschenk: liegt vor (inkl. „Unbekannt (Pool)“), ausgepackt, gehört (verdeckt). Änderungen tauschen automatisch, damit die Zuordnung eindeutig bleibt. „Zurücksetzen“ = Spiel auf SETUP |
 | `LogActivity` | `activity_log.xml` | Protokoll des Spiels, nach Tagen gruppiert |
 | `CrashActivity` | programmatisch | Absturzbericht anzeigen, kopieren, teilen. Bewusst ohne eigene Layouts/Schriften, damit sie selbst nicht abstürzt |
@@ -196,6 +199,8 @@ Reines Java 8, rund 5.300 Zeilen, Paket `de.wichtelwuerfel.app`. Keine Fragmente
 | `DiceView` | gezeichneter Würfel mit Roll-Animation; **endet ohne Umspringen** auf dem gewürfelten Wert |
 | `WaveDrawable`, `ConfettiView` | geschwungener Kopf-Verlauf, Konfetti am Spielende |
 | `TilePrintAdapter` | `PrintDocumentAdapter` → `PrintedPdfDocument` |
+| `UpdateChecker` | Optionale Update-Prüfung: `GET https://api.github.com/repos/flo199213/WichtelWuerfel/releases/latest` (Hintergrund-Thread, 6 s Timeout, jeder Fehler wird still ignoriert). Vergleicht `tag_name` mit dem installierten `versionName`, fragt nach (Aktualisieren / Später / Überspringen), lädt die erste `.apk` des Releases in den Cache und installiert sie über `PackageInstaller` (ohne FileProvider/AndroidX). Ab API 26 vorher die Erlaubnis „Apps aus dieser Quelle“ einholen |
+| `InstallReceiver` | Ergebnis der Installations-Session: Bestätigungsdialog des Systems öffnen, Erfolg/Fehler melden (z. B. anderer Signaturschlüssel) |
 
 **Typische Erweiterungspunkte**
 - Neue Regel bzw. Augenzahl-Bedeutung: `GameEngine.roll()`, `actionText()`, `shortAction()`, `probabilities()`. Danach `tools/sim` anpassen und laufen lassen.
@@ -242,6 +247,8 @@ Reines Java 8, rund 5.300 Zeilen, Paket `de.wichtelwuerfel.app`. Keine Fragmente
 | `boostOn`, `boostStart`, `boostInterval`, `boostStep` | true, 20, 5, 3 | steigende Auspack-6: ab X min alle Y min um Z Prozentpunkte, max. 50 % |
 | `newbieOn`, `newbieFactor` | true, 1.10 | Faktor für Spieler, die noch nie ausgepackt haben |
 | `debug` | false | Wahrscheinlichkeiten im Spielkopf (nur mit Admin-Passwort schaltbar) |
+| `updateCheck` | true | beim Start nach Updates suchen |
+| `skipUpdate` | "" | Release-Tag, das der Nutzer überspringen will |
 | `adminSalt`, `adminHash` | – | Admin-Passwort (SHA-256, gesalzen) |
 
 ---
@@ -313,6 +320,12 @@ Simulationsergebnisse (`tools/sim`): Das Endspiel dauert im Schnitt etwa 1,1 Zü
 
 Die APKs sind **Debug-signiert** (Debug-Keystore des bauenden PCs). APKs von verschiedenen PCs lassen sich nicht übereinander installieren; vorher deinstallieren.
 
+**Selbst-Update – wichtig:**
+- Ein Update lässt sich nur über eine bestehende Installation legen, wenn beide APKs mit **demselben Schlüssel** signiert sind. Die APKs sind mit dem Debug-Keystore des bauenden PCs signiert (`%USERPROFILE%\.android\debug.keystore`).
+- **Alle Releases deshalb immer auf demselben PC bauen und diese Datei sichern.** Geht sie verloren, müssen alle Nutzer einmal deinstallieren und neu installieren; die App meldet das beim Update.
+- Die Update-Prüfung funktioniert nur, solange das Repo **öffentlich** ist. Bei einem privaten Repo antwortet die GitHub-API mit 404, und die App bleibt still.
+- Die App fragt immer `releases/latest` ab. Das neueste Release muss also als „Latest“ markiert sein; der Workflow macht das mit dem letzten Eintrag in `releases.json`.
+
 **Absturz-Analyse:**
 - In der App: Nach einem Absturz zeigt der nächste Start den Bericht mit Kopieren/Teilen.
 - Per USB: `absturz-log.bat` liest `files/crash.txt` (über `run-as`), den Crash-Puffer und Logcat und schreibt `absturz-log.txt`.
@@ -353,6 +366,7 @@ Jede Version ist ein Git-Tag mit GitHub-Release, an dem die damals gebaute APK h
 | v1.8.0 | _9 | Soundeffekte für die 6 (Klingeln / Ringglocke), **Garantie-6** |
 | v1.9.0 | _10 | Letztes Ergebnis unter den Kacheln, neuer Ablauf am Spielende |
 | v1.10.0 | _Latest | Absturzbericht + `absturz-log.bat`, **Fix Absturz auf ColorOS 15 (OPPO)** |
+| v1.11.0 | (noch zu bauen) | **Selbst-Update** aus GitHub-Releases, **geheime Farbwahl** durch verdecktes Ziehen (alle Farben immer sichtbar) |
 
 **So entstehen die Releases:**
 - Der Workflow `.github/workflows/releases.yml` läuft bei jedem Push, der `.github/releases.json`, `.github/release-notes/` oder `builds/` ändert. Manuell geht es unter Actions → „Releases“ → Run workflow.
@@ -385,12 +399,12 @@ Hinweis: Bis einschließlich v1.10.0 meldet die App selbst `versionName 1.0` / `
 - Sprache der App und aller Texte: **Deutsch**. Der Nutzer kommuniziert auf Deutsch und möchte **knappe Antworten in Stichpunkten**.
 - **Code-Kommentare in neuem Code auf Englisch** (Wunsch des Nutzers). Bestehende Kommentare sind überwiegend deutsch; beim Bearbeiten gern umstellen.
 - Der Nutzer arbeitet unter **Windows ohne Android Studio**: Werkzeuge immer als `.bat` bzw. Windows-tauglich liefern.
-- Projektordner beim Nutzer: `…\01_Programmier-Projekte\30_WichtelGameApp\WichtelGameApp`. APKs benennt er dort als `WichtelWuerfel_<n>.apk`.
+- Gearbeitet wird **nur noch im Repo** (lokaler Klon). APKs der Releases liegen in `builds/`.
 - Vor dem Übergeben einer Änderung:
   1. `tools/stubcheck/check.sh` muss grün sein.
   2. Bei Regeländerungen zusätzlich `tools/sim/run.sh`.
   3. Dann baut der Nutzer mit `build.bat`.
-- Keine Bibliotheken, keine Berechtigung `INTERNET`, minSdk 21 halten.
+- Keine Bibliotheken, minSdk 21 halten. Internet nur für die optionale Update-Prüfung; das Spiel muss ohne Netz voll funktionieren.
 
 ---
 

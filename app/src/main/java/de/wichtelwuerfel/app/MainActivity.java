@@ -132,6 +132,9 @@ public class MainActivity extends Activity {
         game = store.currentGame();
         nameAtResume = game.name;
         bind();
+        // Optional update check (background, silent without internet)
+        UpdateChecker.resumePendingInstall(this);
+        UpdateChecker.checkOnStart(this);
     }
 
     private void unlockTitle() {

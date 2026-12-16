@@ -203,8 +203,33 @@ public class OptionsActivity extends Activity {
             }
         });
 
+        final String version = UpdateChecker.installedVersion(this);
+        ((TextView) findViewById(R.id.updateInfo)).setText(
+                "Installiert: " + version + " · beim Start auf GitHub nach neuen Versionen suchen (nur mit Internet)");
+        Switch upd = (Switch) findViewById(R.id.updateSwitch);
+        upd.setChecked(store.updateCheckOn());
+        upd.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                store.setUpdateCheckOn(checked);
+            }
+        });
+        findViewById(R.id.btnUpdateNow).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Dialogs.toast(OptionsActivity.this, "Suche nach Updates …");
+                UpdateChecker.checkNow(OptionsActivity.this);
+            }
+        });
+
         ((TextView) findViewById(R.id.about)).setText(
-                "Wichtel Würfel 1.0 · funktioniert komplett offline\nSchriften: Archivo Black, Comic Relief, Anton, Poppins (SIL Open Font License)");
+                "Wichtel Würfel " + version + " · das Spiel funktioniert komplett offline\nSchriften: Archivo Black, Comic Relief, Anton, Poppins (SIL Open Font License)");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UpdateChecker.resumePendingInstall(this);
     }
 
     @Override

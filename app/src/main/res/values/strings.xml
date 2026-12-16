@@ -16,7 +16,7 @@
     <string name="add_player">Spieler hinzufügen</string>
     <string name="players_title">Spieler am Tisch</string>
     <string name="players_hint">In Sitzreihenfolge im Uhrzeigersinn – der Nächste in der Liste ist jeweils der linke Nachbar. Antippen zum Umbenennen.</string>
-    <string name="players_empty">Noch keine Spieler.\nTippe auf „Spieler hinzufügen“ – jeder wählt dabei heimlich die Farbe seines Geschenks.</string>
+    <string name="players_empty">Noch keine Spieler.\nFarbkacheln drucken, ausschneiden, umdrehen und mischen. Jeder zieht verdeckt eine Kachel, klebt sie auf sein Geschenk und tippt dann bei „Spieler hinzufügen“ heimlich ihre Farbe an.</string>
     <string name="start_game">Spiel starten</string>
     <string name="move_up">Nach oben verschieben</string>
 
@@ -24,7 +24,7 @@
     <string name="new_avatar">Anderes Bild würfeln</string>
     <string name="player_name_hint">Name</string>
     <string name="pick_color">Farbe deines Geschenks</string>
-    <string name="pick_color_hint">Bitte heimlich wählen – niemand sollte zusehen. Die Farbe wird nie wieder angezeigt.</string>
+    <string name="pick_color_hint">Zieh verdeckt eine gedruckte Farbkachel, klebe sie auf dein Geschenk und tippe hier heimlich ihre Farbe an. Die Farbe wird nie wieder angezeigt.</string>
     <string name="save_player">Spieler speichern</string>
 
     <!-- Spiel -->
@@ -42,6 +42,7 @@
     <!-- Drucken -->
     <string name="print_question">Für wie viele Spieler sollen Farbkacheln gedruckt werden?</string>
     <string name="print_preview">Vorschau</string>
+    <string name="print_hint">Genau eine Kachel pro Spieler drucken (am besten dickes Papier), ausschneiden, umdrehen und mischen. Jeder zieht verdeckt eine – so weiß niemand, wer welche Farbe hat.</string>
     <string name="print_now">Drucken</string>
 
     <!-- Einstellungen -->
@@ -69,6 +70,8 @@
     <string name="opt_six_hint">In der Verteilphase (Pool nicht leer) gilt eine eigene, erhöhte Chance. Danach gilt fürs Auspacken: Grundchance 1 zu 6 (ca. 17 %), die mit der Spielzeit steigt (höchstens 50 %). Gezählt wird nur die Zeit im Spielbildschirm.</string>
     <string name="opt_font">Schrift der Überschriften</string>
     <string name="opt_admin">Admin-Passwort</string>
+    <string name="opt_update">Updates</string>
+    <string name="opt_update_now">Jetzt nach Updates suchen</string>
     <string name="opt_debug">Debug-Anzeige</string>
     <string name="opt_debug_hint">Zeigt im Spiel oben in der kleinen Infozeile, mit welcher Wahrscheinlichkeit beim nächsten Wurf welche Zahl kommt. Umschalten nur mit Admin-Passwort.</string>
 

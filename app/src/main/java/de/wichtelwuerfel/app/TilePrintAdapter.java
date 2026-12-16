@@ -142,7 +142,7 @@ public class TilePrintAdapter extends PrintDocumentAdapter {
         foot.setColor(0xFF6E6787);
         foot.setTextSize(8f);
         foot.setTextAlign(Paint.Align.CENTER);
-        c.drawText("Wichtel Würfel · Farbkacheln ausschneiden und auf die Geschenke kleben · Seite "
+        c.drawText("Wichtel Würfel · ausschneiden, umdrehen, mischen – jeder zieht verdeckt eine Kachel · Seite "
                 + (pageIndex + 1) + " von " + pages, w / 2f, h - margin * 0.6f, foot);
     }
 }

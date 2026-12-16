@@ -24,5 +24,5 @@ ffmpeg -f concat -safe 0 -i list.txt -c copy video_only.mp4
 ffmpeg -i video_only.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart Wichtel_Wuerfel_Erklaervideo.mp4
 ```
 
-Namen der Beispielspieler: `PLAYERS` in `screens.py` (Dominik, Julian, Birgit, Beate, Christian, Melanie). Ersatznamen: Kirill, Reiner, Michelle, Florian, Jacqueline.
+Namen der Beispielspieler: `PLAYERS` in `screens.py`.
 Bei geänderter Szenenlänge in `video.py` muss `audio.py` neu laufen, weil die Effekte an den Szenenstarts ausgerichtet sind.

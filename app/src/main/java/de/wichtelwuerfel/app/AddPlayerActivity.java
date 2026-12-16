@@ -14,8 +14,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Neuen Spieler anlegen: Name + geheime Geschenkfarbe.
- * Bereits vergebene Farben werden ausgeblendet; wer welche Farbe hat, wird nie angezeigt.
+ * Add a player: name + secret gift colour.
+ * Privacy: ALL colours are always shown – never hide already chosen ones, otherwise the
+ * next player could deduce the colours of the players added before. Players draw their
+ * printed colour tile blindly (shuffled, face down) and enter the colour they drew here.
  */
 public class AddPlayerActivity extends Activity {
 
@@ -56,13 +58,11 @@ public class AddPlayerActivity extends Activity {
         });
         name = (EditText) findViewById(R.id.name);
 
-        List<Integer> free = new ArrayList<>();
-        for (int i = 0; i < GiftColors.COUNT; i++) {
-            int id = GiftColors.at(i).id;
-            if (!game.isColorUsed(id)) free.add(id);
-        }
+        // Always all colours, sorted by number – reveals nothing about other players
+        List<Integer> all = new ArrayList<>();
+        for (int i = 1; i <= GiftColors.COUNT; i++) all.add(i);
         adapter = new TileAdapter(this);
-        adapter.setItems(free, null);
+        adapter.setItems(all, null);
         adapter.setMarked(chosen);
         GridView grid = (GridView) findViewById(R.id.grid);
         grid.setAdapter(adapter);
@@ -100,9 +100,18 @@ public class AddPlayerActivity extends Activity {
             Dialogs.toast(this, "Bitte die Farbe deines Geschenks wählen.");
             return;
         }
-        if (game.isStarted() || game.isColorUsed(chosen)) {
-            Dialogs.toast(this, "Diese Farbe ist nicht mehr verfügbar.");
+        if (game.isStarted()) {
+            Dialogs.toast(this, "Das Spiel läuft bereits.");
             finish();
+            return;
+        }
+        if (game.isColorUsed(chosen)) {
+            // Only happens on a mistake (each printed tile exists once). Do not say who has it.
+            Dialogs.info(this, "Diese Nummer ist schon vergeben",
+                    "Bitte prüfe die Nummer auf deiner gezogenen Kachel und tippe die richtige Farbe an. "
+                            + "Falls doppelt gedruckt wurde: neue Kachel ziehen.");
+            chosen = -1;
+            adapter.setMarked(-1);
             return;
         }
         game.players.add(new Player(UUID.randomUUID().toString(), n, chosen, seed));
